@@ -6,9 +6,10 @@ rig_root: /Users/dan/limits
 artifact_root: /Users/dan/limits/plans
 requirements_file: /Users/dan/limits/plans/epaper-usage-display/requirements.md
 implementation_plan_file: /Users/dan/limits/plans/epaper-usage-display/implementation-plan.md
-status: draft
-created_at: 2026-12-09T17:10:00Z
-updated_at: 2026-12-09T17:10:00Z
+status: created
+created_at: '2026-12-09T17:10:00Z'
+updated_at: '2026-12-09T18:34:52Z'
+created_beads_at: '2026-12-09T18:34:52Z'
 ---
 
 # Tasks: Limits v1
@@ -541,9 +542,11 @@ convoys:
           - "cd helper && swift test --filter OAuth"
       - key: app-docs
         title: "README and user docs"
-        type: docs
+        type: task
         priority: P2
         dependencies: [app-pairing-onboarding]
+        labels:
+          - docs
         description: >-
           Write README.md (what it is, a screenshot of the rendered dashboard,
           install, supported displays, privacy summary) and docs/devices.md
@@ -653,3 +656,35 @@ convoys:
         labels:
           - needs-hardware
 ```
+
+## Created Beads
+
+| Key | Kind | Bead ID | Title |
+|---|---|---|---|
+| core | convoy | li-v5f | Limits v1: Swift core library |
+| app | convoy | li-1ad | Limits v1: menu-bar app and BLE |
+| hardware | convoy | li-3so | Limits v1: hardware (human in the loop) |
+| core-skeleton | bead | li-dzk | Swift package skeleton, licence, CI |
+| core-normalize | bead | li-40j | Usage models and normalization (port quota-core) |
+| core-store | bead | li-hqm | Snapshot and settings stores |
+| core-provider-codex | bead | li-rbm | Codex app-server provider |
+| core-claude-statusline-tee | bead | li-zuc | Claude status-line tee and provider |
+| core-claude-settings-installer | bead | li-qx6 | Install and uninstall the Claude statusLine |
+| core-renderer | bead | li-z75 | Dashboard renderer and 1-bit packing |
+| core-spike-project | bead | li-56s | Python spike project and golden vectors |
+| core-opendisplay-protocol | bead | li-an0 | OpenDisplay commands, config parser, frame encoder |
+| core-opendisplay-uploader | bead | li-eg8 | OpenDisplay upload state machine |
+| core-push-policy | bead | li-498 | Push policy and coordinator |
+| core-cli | bead | li-v28 | Developer CLI: collect and render |
+| app-ble-transport | bead | li-f97 | CoreBluetooth OpenDisplay transport and CLI push |
+| app-menubar | bead | li-zd2 | Menu-bar app, collector, settings, login item |
+| app-build-script | bead | li-c9d | Build and sign Limits.app |
+| app-pairing-onboarding | bead | li-r37 | Onboarding, pairing, uninstall |
+| app-claude-probe | bead | li-oo2 | Opt-in Claude probe |
+| app-claude-oauth | bead | li-co4 | Opt-in Claude OAuth usage provider |
+| app-docs | bead | li-w1i | README and user docs |
+| hw-buy | bead | li-xle | Buy the CrowPanel 4.2 (and optionally a known-good OpenDisplay kit) |
+| hw-ble-spike | bead | li-4v9 | BLE push from macOS on real hardware |
+| hw-firmware-port | bead | li-2kx | Port OpenDisplay to the CrowPanel 4.2 |
+| hw-upstream-pr | bead | li-apt | Offer the CrowPanel port upstream |
+| hw-e2e-checklist | bead | li-7w1 | End-to-end hardware checklist |
