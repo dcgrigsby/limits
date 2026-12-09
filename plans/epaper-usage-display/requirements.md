@@ -6,7 +6,7 @@ rig_root: /Users/dan/limits
 artifact_root: /Users/dan/limits/plans
 status: draft
 created_at: 2026-12-09T15:58:00Z
-updated_at: 2026-12-09T15:58:00Z
+updated_at: 2026-12-09T16:25:00Z
 ---
 
 # Requirements: Limits, a desk e-paper display for AI subscription usage
@@ -23,10 +23,11 @@ A small, inexpensive, off-the-shelf e-paper display sits on the desk. For each A
 
 1. **At-a-glance usage.** As a subscriber, I glance at the display and see how much of each subscription I have left.
    - Every window each provider reports is shown, for example Claude 5-hour and weekly and Codex weekly, plus a 5-hour window on plans that have one.
-   - Each window shows percent **left** (never percent used), a bar, and the time until reset.
+   - Each window shows percent **left** (never percent used), a bar, and when it resets.
+   - Reset times stay correct even if the screen has not refreshed for hours, for example while the computer sleeps. That means showing a clock time, such as "resets Thu 3:20 PM", not only a countdown.
    - The screen shows when the data was last updated. It marks stale data, and windows whose reset time has passed, so old numbers never look current.
    - A provider with no data yet shows `N/A`. The display never pretends you have 100%.
-   - Text and bars are readable from about arm's length on a 7.5", 800×480, monochrome panel.
+   - Text and bars are readable from about arm's length on a credit-card-size panel, down to 4.2" at 400×300 in plain black and white.
 
 2. **Install without cloning.** As a subscriber, I install the helper with one download and no build step.
    - A single signed and notarized install (an app download or a package-manager install) sets the helper up and starts it at login.
@@ -35,8 +36,8 @@ A small, inexpensive, off-the-shelf e-paper display sits on the desk. For each A
 
 3. **Out of the box with a pre-flashed display.** As a buyer of a display pre-flashed by the project, I go from unboxing to a working screen in about 10 minutes without a terminal.
    - Out of the box, the display shows plain-language setup instructions.
-   - The helper's interface guides pairing with the display.
-   - If the display cannot get updates, it says so in plain language. It never shows a cryptic error, and it never blanks the last good screen.
+   - The helper's interface guides pairing with the display. Pairing needs no Wi-Fi password and no server address.
+   - When the display cannot get updates, it keeps the last good screen with its "last updated" time, so it is obviously out of date. It never shows a cryptic error and never goes blank.
 
 4. **Bring your own display.** As a maker who already owns a compatible e-paper display, I can use it by following documented steps that need no firmware toolchain.
    - At least one supported path uses existing open firmware, with no custom build.
@@ -66,20 +67,31 @@ A small, inexpensive, off-the-shelf e-paper display sits on the desk. For each A
 - The display signing in to AI providers directly. Credentials stay on the computer.
 - A hosted cloud relay or any paid service run by the project. Possible later.
 - Custom hardware: PCBs, enclosure manufacturing, or new radio certification.
+- Writing display firmware from scratch. We extend OpenDisplay, the open firmware, instead.
 - Electronic shelf labels driven through OpenEPaperLink access points, and stock-firmware BLE shelf labels. Possible later adapters.
 - Providers other than Claude and Codex in v1. They stay possible through the adapter interface.
 - A helper for Windows or Linux in v1. Default: macOS first.
+- Wi-Fi delivery in v1, including TRMNL's protocol for self-hosted servers (BYOS). It is the planned next transport, for people with TRMNL-compatible displays.
 - Touch or interactive dashboards. Device buttons beyond a "refresh now" action are out.
 
 ## Other Notes
 
 - **Sourcing rule (from the user, 2026-12-09).** Prefer hardware that can be bought singly on Amazon and then in bulk from AliExpress or similar.
-- **Reference hardware (to be confirmed).** Research recommends the Seeed Studio reTerminal E1001: about $79 to $90, Amazon B0FRFHVHNZ, Seeed's official AliExpress stores, 7.5" 800×480 4-gray, Wi-Fi and BLE, battery, case and stand. See `research.md`.
+- **Budget and size (user, 2026-12-09).** About $30 per display, roughly a third of the first candidate's price, and credit-card size, nothing large.
+- **Decided (user, 2026-12-09): the reference device is the Elecrow CrowPanel ESP32 4.2" E-Paper HMI Display.**
+  - **Hardware:** 400×300 black and white, ESP32-S3 with Wi-Fi and BLE, acrylic case, buttons and a rotary switch.
+  - **Power:** a battery connector but no battery, so USB power by default.
+  - **Price and sourcing:** about $27 from Elecrow; single units on Amazon (B0G43FCHFX), bulk from Elecrow's AliExpress store.
+  - **Consequence:** OpenDisplay does not support this board yet, so v1 includes adding it to OpenDisplay and contributing that upstream. If the port stalls, fall back to TRMNL firmware (which already has a `CrowPanel42` target) over Wi-Fi.
+  - **Other displays:** any display running OpenDisplay, such as the Seeed OpenDisplay 4.26" kit, should work through the same Bluetooth path.
+  - **Earlier pick dropped:** the 7.5" Seeed reTerminal E1001 was too large and about three times the budget.
+  - See `research.md`.
 - **The device can't authenticate itself.** Usage comes from local tools (the Codex app-server and Claude Code's status line) or from a token in the Keychain, so a helper on the computer is required. See `research.md`.
 - **Starting point.** touchbar-layers (MIT) at <https://github.com/Genesius001/touchbar-layers> shows the data sources, normalization, colour thresholds, staleness and backoff rules. `research.md` summarizes them. Reuse it with attribution.
 - **Licences.** Candidate firmware (TRMNL and OpenDisplay) is GPL-3.0. Shipping pre-flashed units means offering the matching source.
+- **Decided (user, 2026-12-09): v1 uses Bluetooth push.** The helper on the computer pushes the rendered screen to the display over BLE, using the open OpenDisplay firmware. The user picked this for the simplest setup, with no Wi-Fi password or server address, and because the display keeps its last screen when the computer sleeps. Accepted costs: the display must be within Bluetooth range of the computer, the firmware is new (3.x, December 2026), and the display may need USB power. Wi-Fi pull through TRMNL BYOS comes later. The trade-offs are in `research.md`.
 - **Decisions still to make, one at a time:**
-  1. How the screen reaches the display in v1: BLE push, Wi-Fi pull, or both. The trade-offs are in `research.md`.
+  1. ~~How the screen reaches the display in v1~~ (decided above).
   2. How Claude usage is collected. One option is Claude Code's status line plus an optional probe, which needs no token but spends a little quota. The other is the OAuth usage endpoint, which reads the Keychain token, spends no quota, and returns more data.
   3. Whether a macOS-only helper is right for v1.
   4. Which providers beyond Claude and Codex are must-haves, and when.

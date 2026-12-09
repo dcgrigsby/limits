@@ -6,7 +6,7 @@ rig_root: /Users/dan/limits
 artifact_root: /Users/dan/limits/plans
 status: draft
 created_at: 2026-12-09T15:58:00Z
-updated_at: 2026-12-09T15:58:00Z
+updated_at: 2026-12-09T16:25:00Z
 ---
 
 # Research: e-paper desk display for AI subscription usage
@@ -15,9 +15,43 @@ Research done 2026-12-09 by the mayor. Prices and stock were checked that day an
 
 ## Summary
 
-- **Recommended reference device: Seeed Studio reTerminal E1001.** It has a 7.5" 800×480 monochrome e-paper panel (4 gray levels) and an ESP32-S3 with Wi-Fi and BLE 5. It comes with a 2000 mAh battery, an enclosure, and a desk stand. The list price is $79 from Seeed. Single units sell on Amazon (ASIN B0FRFHVHNZ, about $90), and Seeed's official AliExpress stores carry it for bulk orders, which matches the sourcing rule. It runs both open firmware families that matter here: TRMNL firmware (Wi-Fi pull) and OpenDisplay (BLE push). So choosing a transport does not change the hardware.
+- **Reference device (user decision, 2026-12-09): Elecrow CrowPanel ESP32 4.2" E-Paper HMI Display.**
+  - **Hardware:** 400×300 black-and-white panel (SSD1683 driver), ESP32-S3-WROOM-1-N8R8 with Wi-Fi and BLE 5, white acrylic case, back/home/boot buttons, a rotary switch, and a TF card slot.
+  - **Power:** a 2.2 to 3.7 V battery connector, but no battery is included, so it runs on USB by default.
+  - **Price and sourcing:** about $27 from Elecrow. Single units on Amazon (B0G43FCHFX); bulk from Elecrow's AliExpress store.
+  - **Why it was chosen:** it fits the user's budget (about a third of the E1001's price, roughly $30) and size (credit card) constraints, added 2026-12-09.
+- **Transport (user decision): Bluetooth push.** OpenDisplay does not support the CrowPanel yet, so v1 includes adding it. Its module matches OpenDisplay's existing `s3-n8r8` ESP32-S3 build target, and panels and pins are configuration. If the port stalls, TRMNL firmware already has a `CrowPanel42` build target, so Wi-Fi pull works today.
+- **The same helper code supports any OpenDisplay display.** That includes the Seeed OpenDisplay 4.26" Mono Kit: $39.90 from Seeed, BLE only, 2000 mAh battery, shipped with OpenDisplay installed. It works today with no firmware work, but it is not sold on Amazon.
 - **The device cannot fetch usage itself, so a local helper is required.** The numbers come from programs and sign-ins on the computer (see Data sources).
-- **Transport trade-off.** BLE push (OpenDisplay) gives the simplest setup and degrades gracefully when the Mac sleeps. Wi-Fi pull (TRMNL's protocol for self-hosted servers, which TRMNL calls BYOS) has the larger base of devices people already own. Recommendation: BLE push for the reference desk product, then TRMNL BYOS as a second transport.
+- **The first 7.5" survey is kept below for reference.** The reTerminal E1001 it recommended was dropped as too large and about three times the budget.
+
+## Revised target: about $30, credit-card size (2026-12-09)
+
+Constraints the user added on 2026-12-09: about a third of the E1001's price (roughly $30 a unit), and credit-card size. A credit card is 85.6 × 54 mm, which means panels of roughly 3.7" to 4.3". The Amazon-then-AliExpress sourcing rule still applies.
+
+| Device | Price | Amazon / AliExpress | Display | Radio | Power and enclosure | Firmware support today | Notes |
+|---|---|---|---|---|---|---|---|
+| **Elecrow CrowPanel ESP32 4.2" E-Paper HMI (chosen)** | about $27 (Elecrow) | Yes: B0G43FCHFX, also rebadged as Ideaqux B0HJ8JM4JQ / Elecrow store | 4.2" 400×300 black and white (SSD1683); active area about 85 × 64 mm | ESP32-S3-WROOM-1-N8R8, Wi-Fi + BLE 5 | Acrylic case; battery connector (2.2 to 3.7 V) but no battery; buttons and a rotary switch; TF slot | TRMNL firmware (`CrowPanel42` target); Arduino, ESP-IDF, CircuitPython. **Not OpenDisplay yet** | Meets price, size and sourcing. BLE push needs the OpenDisplay port |
+| Seeed OpenDisplay 4.26" Mono Kit | $39.90 (Seeed) | No / Seeed's AliExpress store, listed higher (about $60) | 4.26" 800×480, optional 4-gray | BLE only (nRF52840) | 2000 mAh (about 2 years at 15-minute updates), case | OpenDisplay preinstalled | BLE push works today and battery life is best, but it misses the price and Amazon rules |
+| Waveshare ESP32-S3-ePaper-3.97 | $34.99 to $47.99 | Yes: B0GS8X3DM6 without battery, B0GS8YXDQN with battery / Waveshare store | 3.97" 800×480, 4 gray, 0.6 s partial refresh; active area 86.4 × 51.8 mm | ESP32-S3R8, Wi-Fi + BLE 5 | Optional battery; no case or stand; rotary switch | Arduino and ESP-IDF only. TRMNL's `WAVESHARE_397` target is a XIAO-driven panel, not this board | Sharpest screen, but needs firmware work for any transport. Out of stock at Waveshare on 2026-12-09 |
+| Seeed reTerminal sticky | $39.90 early-bird; about €59 to €63 regular | Not checked | 3.97" 800×480, touch | ESP32-S3, Wi-Fi + BLE | 750 mAh, magnetic | OpenDisplay (`s3-n32r8-extuart`), TRMNL | Over budget at the regular price |
+| 4.2" BLE shelf labels (Picksmart/Gicisky, Minew and others) | about $22 to $35 | Mixed | 400×300, often 3-color | BLE, vendor protocols | Coin cell, years | Reverse-engineered | Protocol risk; slow 3-color refresh |
+
+### Porting the CrowPanel to OpenDisplay (to confirm in the spike)
+
+- OpenDisplay 3.x drives panels from configuration. The init, refresh, waveform, busy and sleep sequences arrive in config packets, and panels are defined in `panels/panels.yaml`.
+- Pins come from a board preset kept in the repo. A new MCU or memory layout needs a new build target.
+- The CrowPanel's ESP32-S3-WROOM-1-N8R8 matches the existing `s3-n8r8` target. So the expected work is a board and display preset, plus an SSD1683 panel entry if one is missing, contributed upstream.
+- The board's e-paper power-enable pin and button GPIOs also need mapping.
+- Source: <https://opendisplay.org/protocol/adding-displays.html>, <https://github.com/OpenDisplay/Firmware_Unified/blob/main/docs/HARDWARE_MATRIX.md>
+
+### First hardware spike (buy one CrowPanel 4.2" on Amazon)
+
+1. Flash OpenDisplay's `s3-n8r8` build with a CrowPanel preset, then push a 400×300 image over BLE from macOS (`py-opendisplay` with bleak/CoreBluetooth).
+2. As a fallback check, flash TRMNL firmware (`CrowPanel42`) and point it at a local stub server that implements BYOS.
+3. Measure USB idle current while BLE is listening, and check whether a LiPo on the battery connector is practical.
+4. Check that 1-bit text and bars at 400×300 are legible from desk distance.
+5. Optional: buy one Seeed OpenDisplay 4.26" kit to test the helper's BLE push against hardware known to work.
 
 ## Data sources (from touchbar-layers, MIT)
 
@@ -49,9 +83,9 @@ The Codex numbers come from a local app-server that uses the desktop sign-in. Th
 
 Gemini / Antigravity, Cursor, OpenCode Go, DeepSeek, GitHub Copilot and others each need their own source research. CodexBar covers several of them.
 
-## Device options
+## Device options: first 7.5" survey (superseded)
 
-The sourcing rule (from the user, 2026-12-09) is: single units on Amazon, then bulk from AliExpress or similar.
+This was the survey before the budget and size constraints existed. The revised target above replaces it. The sourcing rule (from the user, 2026-12-09) is: single units on Amazon, then bulk from AliExpress or similar.
 
 | Device | Price (single) | Amazon / AliExpress | Display | Radio | Power and enclosure | Firmware paths | Verdict |
 |---|---|---|---|---|---|---|---|
@@ -79,14 +113,7 @@ The sourcing rule (from the user, 2026-12-09) is: single units on Amazon, then b
 | Maturity | Young. Firmware_Unified 3.x replaced the archived 2.x on 2026-12-01. Its README says the Wi-Fi/LAN transport has not been tested on hardware. One BLE connection at a time | Mature and actively developed (GPL-3.0). Browser flasher at trmnl.com/flash. **No TRMNL license is needed for BYOS** |
 | Devices people already own | Seeed OpenDisplay kits, reTerminal E1001/E1002/E1003/sticky, XIAO 7.5", Waveshare PhotoPainter. Built into Home Assistant | The largest base of consumer e-ink dashboards: TRMNL OG/X, E1001/E1002/E1004, DIY kits, Waveshare, M5Paper/PaperS3, LilyGo T5 Pro, CrowPanel, and more |
 
-**Recommendation.** Use BLE push for the reference desk product, including pre-flashed units. Setup is the simplest, and the display behaves well when the Mac sleeps. Add TRMNL BYOS next for people with TRMNL-compatible devices. Both transports share one renderer. The E1001 runs either firmware, so if OpenDisplay disappoints on it, switch to TRMNL firmware without changing hardware.
-
-**First hardware spike** (buy one E1001 on Amazon):
-1. Flash OpenDisplay with the Toolbox and push an image over BLE from macOS (`py-opendisplay` with bleak/CoreBluetooth).
-2. Flash TRMNL firmware and point it at a local stub server that implements BYOS.
-3. Test whether a `.local` server URL resolves.
-4. Measure battery drain under each firmware.
-5. Check that 4-gray text and bars are legible at desk distance.
+**Recommendation (adopted 2026-12-09).** Use BLE push for the reference desk product, including pre-flashed units. Setup is the simplest, and the display behaves well when the Mac sleeps. Add TRMNL BYOS next for people with TRMNL-compatible devices. Both transports share one renderer. The CrowPanel 4.2" can run either firmware family: TRMNL today, and OpenDisplay after the port. If the port stalls, fall back to TRMNL firmware and Wi-Fi without changing hardware. The spike plan is under "Revised target" above.
 
 ## Open source and selling
 
@@ -102,6 +129,9 @@ The sourcing rule (from the user, 2026-12-09) is: single units on Amazon, then b
 - TRMNL firmware (GPL-3.0): <https://github.com/usetrmnl/trmnl-firmware> (read at 709bf88, 2026-12-09)
 - reTerminal E1001: <https://www.seeedstudio.com/reTerminal-E1001-p-6534.html>, <https://www.amazon.com/dp/B0FRFHVHNZ>, <https://www.aliexpress.com/item/1005010024295436.html>, <https://www.cnx-software.com/2025/09/06/reterminal-e1001-e1002-esp32-s3-monochrome-color-epaper-displays/>
 - reTerminal E1002: <https://www.amazon.com/dp/B0FW9XF6DG>
+- Elecrow CrowPanel 4.2": <https://www.amazon.com/dp/B0G43FCHFX>, <https://elecrow.com/wiki/CrowPanel_ESP32_E-paper_4.2-inch_HMI_Display.html>, <https://www.tindie.com/products/elecrow/crowpanel-esp32-42-e-paper-hmi-display-400300>
+- Waveshare ESP32-S3-ePaper-3.97: <https://www.waveshare.com/esp32-s3-epaper-3.97.htm>, <https://www.amazon.com/dp/B0GS8X3DM6>
+- Seeed reTerminal sticky: <https://www.cnx-software.com/2026/07/31/reterminal-sticky-3-97-inch-magnetic-touch-epaper-display-is-supported-by-four-open-source-firmware-projects/>
 - OpenDisplay: <https://opendisplay.org/>, <https://opendisplay.org/what-hardware-to-buy.html>, <https://opendisplay.org/protocol/index.html>, <https://github.com/OpenDisplay/Firmware_Unified>, <https://github.com/OpenDisplay/py-opendisplay>, <https://www.home-assistant.io/integrations/opendisplay/>
 - Seeed OpenDisplay kits: <https://www.seeedstudio.com/OpenDisplay-4-26-Mono-Kit-p-7032.html>, <https://wiki.seeedstudio.com/opendisplay_426_mono_kit/>, <https://www.cnx-software.com/2026/11/17/review-seeed-studio-4-26-mono-and-7-3-color-e-paper-kit-with-opendisplay-and-home-assistant/>
 - TRMNL DIY kit and XIAO panel: <https://www.seeedstudio.com/TRMNL-7-5-Inch-OG-DIY-Kit-p-6481.html>, <https://www.seeedstudio.com/XIAO-7-5-ePaper-Panel-p-6416.html>
