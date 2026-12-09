@@ -1,0 +1,102 @@
+{
+  "name": "od-426-mono-kit",
+  "description": "Seeed OpenDisplay 4.26in Mono Kit (800x480) from Firmware_Unified presets boards/opendisplay-426-mono-kit.yaml and displays/ep426-800x480.yaml, with its LED and buttons. Length field set to the real total, as the web toolbox writes it.",
+  "provenance": {
+    "kind": "generated",
+    "generator": "spike/gen_golden_vectors.py",
+    "chunking": "Firmware_Unified shared/core/od_config_read.c (frames of at most 100 bytes)",
+    "length_field": "total"
+  },
+  "request_hex": "0040",
+  "notifications_hex": [
+    "00400000bd00bd00010001010001032b000000000000000000000000000000ffff000201000a01000000000000000000000000000000000000000401d007000000000002130000c2023c0000000000ffff00000000000000000020000127002003e0015d",
+    "004001000038000000000f1d1f2c2f0200192dffffffffffffff100000000000000000000000000000002100001a1e06ff070000000000000000000000000000000025000101031c2effffffffff07070000000000000000000000000000000000d6ab"
+  ],
+  "notifications_with_repeat_hex": [
+    "00400000bd00bd00010001010001032b000000000000000000000000000000ffff000201000a01000000000000000000000000000000000000000401d007000000000002130000c2023c0000000000ffff00000000000000000020000127002003e0015d",
+    "00400000bd00bd00010001010001032b000000000000000000000000000000ffff000201000a01000000000000000000000000000000000000000401d007000000000002130000c2023c0000000000ffff00000000000000000020000127002003e0015d",
+    "004001000038000000000f1d1f2c2f0200192dffffffffffffff100000000000000000000000000000002100001a1e06ff070000000000000000000000000000000025000101031c2effffffffff07070000000000000000000000000000000000d6ab"
+  ],
+  "config_hex": "bd00010001010001032b000000000000000000000000000000ffff000201000a01000000000000000000000000000000000000000401d007000000000002130000c2023c0000000000ffff00000000000000000020000127002003e0015d0038000000000f1d1f2c2f0200192dffffffffffffff100000000000000000000000000000002100001a1e06ff070000000000000000000000000000000025000101031c2effffffffff07070000000000000000000000000000000000d6ab",
+  "config_length": 189,
+  "length_field": 189,
+  "config_version": 1,
+  "crc16": "0xabd6",
+  "crc16_if_length_field_not_zeroed": "0x7951",
+  "packets": [
+    {
+      "offset": 3,
+      "number": 0,
+      "type": "0x01",
+      "header_length": 2,
+      "payload_length": 22
+    },
+    {
+      "offset": 27,
+      "number": 0,
+      "type": "0x02",
+      "header_length": 2,
+      "payload_length": 22
+    },
+    {
+      "offset": 51,
+      "number": 0,
+      "type": "0x04",
+      "header_length": 2,
+      "payload_length": 30
+    },
+    {
+      "offset": 83,
+      "number": 0,
+      "type": "0x20",
+      "header_length": 2,
+      "payload_length": 46
+    },
+    {
+      "offset": 131,
+      "number": 0,
+      "type": "0x21",
+      "header_length": 2,
+      "payload_length": 22
+    },
+    {
+      "offset": 155,
+      "number": 0,
+      "type": "0x25",
+      "header_length": 2,
+      "payload_length": 30
+    }
+  ],
+  "display_packet_offset": 83,
+  "display_payload_hex": "000127002003e0015d0038000000000f1d1f2c2f0200192dffffffffffffff100000000000000000000000000000",
+  "display": {
+    "instance_number": 0,
+    "display_technology": 1,
+    "panel_ic_type": 39,
+    "pixel_width": 800,
+    "pixel_height": 480,
+    "active_width_mm": 93,
+    "active_height_mm": 56,
+    "tag_type": 0,
+    "rotation": 0,
+    "reset_pin": 15,
+    "busy_pin": 29,
+    "dc_pin": 31,
+    "cs_pin": 44,
+    "data_pin": 47,
+    "partial_update_support": 2,
+    "color_scheme": 0,
+    "transmission_modes": 25,
+    "clk_pin": 45,
+    "reserved_pins": "ffffffffffffff",
+    "full_update_mC": 16,
+    "frame_split": 0,
+    "frame_scan": 0,
+    "part_width": 0,
+    "part_stride": 0,
+    "plane_invert": 0,
+    "pixel_pack": 0,
+    "row_order": 0,
+    "reserved": "00000000"
+  }
+}

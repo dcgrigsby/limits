@@ -1,0 +1,16 @@
+[project]
+name = "limits-spike"
+version = "0.1.0"
+description = "Limits hardware spike and OpenDisplay golden-vector generator (not shipped)"
+readme = "README.md"
+requires-python = ">=3.13"
+license = "MIT"
+dependencies = [
+    # Reference OpenDisplay client (MIT). Pinned to the 8.13 series named in the plan;
+    # uv.lock records the exact release.
+    "py-opendisplay==8.13.*",
+]
+
+[tool.uv]
+# A script project, not an installable package.
+package = false
