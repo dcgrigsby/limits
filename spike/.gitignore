@@ -1,0 +1,5 @@
+# uv project environment and Python caches (also covered by the root
+# .gitignore once the core-skeleton commit lands).
+.venv/
+__pycache__/
+*.py[cod]
