@@ -90,10 +90,9 @@ A small, inexpensive, off-the-shelf e-paper display sits on the desk. For each A
 - **Starting point.** touchbar-layers (MIT) at <https://github.com/Genesius001/touchbar-layers> shows the data sources, normalization, colour thresholds, staleness and backoff rules. `research.md` summarizes them. Reuse it with attribution.
 - **Licences.** Candidate firmware (TRMNL and OpenDisplay) is GPL-3.0. Shipping pre-flashed units means offering the matching source.
 - **Decided (user, 2026-12-09): v1 uses Bluetooth push.** The helper on the computer pushes the rendered screen to the display over BLE, using the open OpenDisplay firmware. The user picked this for the simplest setup, with no Wi-Fi password or server address, and because the display keeps its last screen when the computer sleeps. Accepted costs: the display must be within Bluetooth range of the computer, the firmware is new (3.x, December 2026), and the display may need USB power. Wi-Fi pull through TRMNL BYOS comes later. The trade-offs are in `research.md`.
-- **Decisions still to make, one at a time:**
-  1. ~~How the screen reaches the display in v1~~ (decided above).
-  2. How Claude usage is collected. One option is Claude Code's status line plus an optional probe, which needs no token but spends a little quota. The other is the OAuth usage endpoint, which reads the Keychain token, spends no quota, and returns more data.
-  3. Whether a macOS-only helper is right for v1.
-  4. Which providers beyond Claude and Codex are must-haves, and when.
-  5. Whether to sell pre-flashed units at v1 launch or later.
-  6. The product name. "Limits" is the working name.
+- **Defaults the mayor chose (2026-12-09). The user can change any of them before approving:**
+  1. **Claude collection:** by default, read Claude Code's status line. That needs no token and spends no quota, but it updates only while Claude Code is in use. Usage on claude.ai and in the desktop app shares the same limits and shows up at the next Claude Code reply. Two opt-in settings make it fresher: a background probe (about 144 tiny requests a day) or the OAuth usage endpoint (reads Claude Code's token from the Keychain; the endpoint is undocumented).
+  2. **Platform:** the v1 helper runs on macOS 14 or later only.
+  3. **Providers:** v1 covers Claude and Codex. Others come after v1 through the adapter interface, possibly bridged through CodexBar.
+  4. **Selling:** sell pre-flashed units after the hardware spike and a working v1, not at v1 launch.
+  5. **Name:** "Limits" is the working product name.
