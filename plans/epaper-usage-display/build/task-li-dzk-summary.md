@@ -1,0 +1,191 @@
+---
+schema: gc.build.implementation-summary.v1
+title: "li-dzk: Swift package skeleton, licence, CI"
+workflow:
+  id: li-teb
+  formula: do-work
+methodology:
+  pack: gascity
+  name: build-basic
+producer:
+  formula: do-work
+  stage: implement
+  attempt: 1
+status: approved
+source_anchor: li-dzk
+step_bead: li-xr3
+worktree: /Users/dan/limits/worktrees/li-dzk
+base_revision: 0835c87c51286a114e2e6182d3b57f13e74f9874
+created_at: "2026-12-09T20:58:00Z"
+trace:
+  upstream:
+    - path: beads/li-dzk
+      hash: "bead:li-dzk"
+      ids: [REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006, REQ-007, REQ-008, REQ-009]
+    - path: plans/epaper-usage-display/tasks.md
+      hash: "git:0835c87c51286a114e2e6182d3b57f13e74f9874"
+    - path: plans/epaper-usage-display/implementation-plan.md
+      hash: "git:0835c87c51286a114e2e6182d3b57f13e74f9874"
+    - path: .gitignore
+      hash: "sha256:aebf24e5e3c020551894c2d2cbf2521f424715b3cd55bf5e4f96a100ac7fe573"
+    - path: .github/workflows/ci.yml
+      hash: "sha256:f7ab1373a3be0aece100ea29267d3cfd5b5c549d340323e2ee3ad645ee26bd14"
+    - path: LICENSE
+      hash: "sha256:fcd4e693c648feb48e3d9b34f025f4d9c78e511f22ab8a5e0640e8aeb6a19ba1"
+    - path: NOTICE
+      hash: "sha256:fca28b02a35989925b64baa85098e81c090cc3a761d2a6a6ddc4b8a09126e018"
+    - path: README.md
+      hash: "sha256:29552b43b3763a6724e0fb4233d84b50c3076ae0bcf38a0cd3faf2b9ec0ccaf6"
+    - path: helper/Package.swift
+      hash: "sha256:2eddbef0a4a8157b8745a4066c611064f6889f7149d61809073660354079887d"
+    - path: helper/Sources/CZlib/module.modulemap
+      hash: "sha256:6428e9a18fd7035ba979644d6cb4b1e3460d8f6658dc1043436335bed4537ec0"
+    - path: helper/Sources/CZlib/shim.h
+      hash: "sha256:4f94fbee0b433f1db12a8e7c360ab157035923628b14e9033b3ee6f47db779ca"
+    - path: helper/Sources/LimitsCore/LimitsInfo.swift
+      hash: "sha256:cb5acc466b5dad146047cdb367bc60bae5ea15b54268f5fde7ac548b0085473b"
+    - path: helper/Sources/LimitsBLE/LimitsBLE.swift
+      hash: "sha256:ec1151cb0ca31b33ab14d71814fd5afe72a388be6b6840c90eb8da09dfdbce9c"
+    - path: helper/Sources/LimitsApp/LimitsMenuBarApp.swift
+      hash: "sha256:2b7a70f89864baf5f3700a62b992e93bec347f341bec664994db284748c8e332"
+    - path: helper/Sources/limits-statusline/main.swift
+      hash: "sha256:c3ae789188a7a8a0cdaff287e864b944926f31dec737eb7c907034ebd6a879c1"
+    - path: helper/Sources/limits-cli/main.swift
+      hash: "sha256:1d54fe48aea6239983ca1286ac99ebb556f1e5de902c3177469243da139c4f0f"
+    - path: helper/Tests/LimitsCoreTests/PlaceholderTests.swift
+      hash: "sha256:a19621219ed66a3e18b869bbd17397577dba0ce4293c28f35ca15a27c51012e3"
+    - path: helper/Tests/LimitsCoreTests/CZlibTests.swift
+      hash: "sha256:8f3c8a92936196ec2d3b1e9abe9c1eba1b121609bcc0383f938cada91e3c62aa"
+  coverage:
+    - id: REQ-001
+      status: covered
+    - id: REQ-002
+      status: covered
+    - id: REQ-003
+      status: covered
+    - id: REQ-004
+      status: covered
+    - id: REQ-005
+      status: covered
+    - id: REQ-006
+      status: covered
+    - id: REQ-007
+      status: covered
+    - id: REQ-008
+      status: not_applicable
+      rationale: "The package has no dependencies, and SwiftPM writes Package.resolved only when a package has dependencies."
+    - id: REQ-009
+      status: out_of_scope
+      rationale: "Fixtures/, scripts/build-app.sh, spike/, firmware/, docs/ and the LimitsCore subfolders belong to later beads (core-normalize, core-spike-project, app-build-script, app-docs and others). Git does not track empty folders."
+---
+
+# Implementation summary: li-dzk, Swift package skeleton, licence, CI
+
+## Summary
+
+This step created `helper/` as a SwiftPM package, plus the repository's licence, notice, README stub, `.gitignore` additions and CI workflow. The package has every target the bead names. With Swift 6.4.2 (Xcode 27.2), `swift build` and `swift test` pass in `helper/`: a placeholder test and two zlib tests. One of the zlib tests calls `deflateInit2` through CZlib with windowBits 9 and inflates the result again. Everything is in one commit on the detached worktree at `/Users/dan/limits/worktrees/li-dzk`, based on `0835c87`.
+
+## Intended Behavior
+
+**Package (`helper/Package.swift`).** It uses swift-tools-version 6.0, so Swift 6 language mode is on by default. The package is named `Limits`, targets macOS 14 and has no dependencies. Its products are the three executables `LimitsApp`, `limits-statusline` and `limits-cli`. Its targets:
+
+- **CZlib.** A system-library target. `module.modulemap` links `z` and exports `shim.h`, which includes the SDK's `<zlib.h>`. zlib's `deflateInit2` and `inflateInit2` are function-like macros that Swift cannot call, so the shim adds `czlib_deflateInit2` and `czlib_inflateInit2`, inline wrappers that take the same parameters. The OpenDisplay encoder will use them to deflate with windowBits 9, a 512-byte window.
+- **LimitsCore.** A library that depends on CZlib. For now its only symbol is `LimitsInfo.version` (`0.1.0-dev`). The type is not called `LimitsCore`, because a type with the same name as its module breaks module-qualified lookups.
+- **LimitsBLE.** Depends on LimitsCore and imports CoreBluetooth. It has no symbols until app-ble-transport adds `ODBLETransport`.
+- **LimitsApp.** An executable: a placeholder SwiftUI `MenuBarExtra` that shows the version and a Quit item.
+- **limits-statusline.** An executable that prints `Limits <version>`. core-claude-statusline-tee replaces it with the tee.
+- **limits-cli.** An executable that answers `--version` and `--help`. Anything else prints usage on stderr and exits 64 (`EX_USAGE`). It already depends on LimitsBLE, as the plan's layout says, so app-ble-transport can add `devices` and `push` without touching the manifest.
+- **LimitsCoreTests.** Swift Testing tests that depend on LimitsCore and CZlib:
+  - A placeholder test checks that LimitsCore links and reports a version.
+  - The CZlib round-trip test deflates a 400×300 MONO frame (15,000 bytes) with `czlib_deflateInit2(level 9, Z_DEFLATED, windowBits 9, memLevel 8)`. It checks that the zlib header's CMF byte is `0x18` (CM 8, CINFO 1: a 512-byte window) and that the header checksum is valid. Then it inflates the stream with `czlib_inflateInit2(windowBits 9)` and checks that the bytes match the input.
+  - A negative test shows why the window matters: a stream deflated with the default 32 KB window (CMF `0x78`) is rejected with `Z_DATA_ERROR` by an inflate limited to 512 bytes.
+
+**Repository root.**
+
+- **LICENSE.** MIT, copyright 2026 Dan Grigsby, taken from the repository's git `user.name`.
+- **NOTICE.** Credits touchbar-layers, read at `39b9b2fe7ccf3048a6a0f5384458e1bf2a3e8d0a`, and names the files Limits ports or reuses. All of those paths were checked to exist at that commit. It reproduces touchbar-layers' MIT licence in full, with its copyright line "Copyright (c) 2026 Genesius001", as fetched from GitHub.
+- **README.md.** A stub covering what Limits is, its status, the repository layout, how to build, and the licence.
+- **.gitignore.** The beads and Gas City entries are kept. It adds SwiftPM and Xcode output (`.build/`, `.swiftpm/`, `/helper/Packages/`, `xcuserdata/`, `DerivedData/`, `.netrc`) and Python files (`.venv/`, `__pycache__/`, `*.py[cod]`). It also adds release artifacts (`/dist/`, `*.app/`, `*.dmg`, `*.pkg`, `*.xcarchive/`, `*.dSYM/`, `*.dSYM.zip`) and `.DS_Store`. It deliberately does not ignore `build/` or `*.bin`, because `plans/*/build/` summaries and `helper/Fixtures/**/*.bin` golden vectors must stay tracked.
+- **.github/workflows/ci.yml.** Runs on push, pull_request and workflow_dispatch, with read-only `contents` permission and cancellation of superseded runs per ref. One `macos-latest` job (30-minute timeout) runs in `helper/`: check out with `actions/checkout@v5`, print the toolchain, `swift build`, then `swift test`.
+
+| ID | Requirement | Status | Evidence |
+| --- | --- | --- | --- |
+| REQ-001 | helper/ is a SwiftPM package with swift-tools-version 6.0 and platforms macOS 14 | covered | helper/Package.swift |
+| REQ-002 | Targets CZlib (system library whose module.modulemap links libz), LimitsCore, LimitsBLE, LimitsApp, limits-statusline, limits-cli (executables) and LimitsCoreTests | covered | helper/Package.swift, helper/Sources/, helper/Tests/; clean build compiles all of them |
+| REQ-003 | swift build and swift test succeed in helper/ with a placeholder test | covered | Final proof: exit 0, 3 tests in 2 suites passed |
+| REQ-004 | A LimitsCore test calls deflateInit2 through CZlib with windowBits 9 and inflates the result again | covered | CZlibTests.windowBits9RoundTrip |
+| REQ-005 | LICENSE (MIT), NOTICE (touchbar-layers attribution, MIT) and README.md (stub) exist | covered | LICENSE, NOTICE, README.md |
+| REQ-006 | .gitignore covers .build/, .venv/ and release artifacts | covered | .gitignore; git check-ignore results below |
+| REQ-007 | .github/workflows/ci.yml runs swift build and swift test in helper/ on a macOS runner | covered | .github/workflows/ci.yml; parsed with PyYAML (not run on GitHub: no remote) |
+| REQ-008 | Package.resolved from the plan's layout | not_applicable | No dependencies, so SwiftPM writes no Package.resolved |
+| REQ-009 | The rest of the plan's layout (Fixtures/, scripts/, spike/, firmware/, docs/, LimitsCore subfolders) | out_of_scope | Owned by later beads |
+
+## Changed Files
+
+Modified:
+
+- `.gitignore`: adds the Swift, Python, release-artifact and macOS sections.
+
+Added:
+
+- `.github/workflows/ci.yml`
+- `LICENSE`
+- `NOTICE`
+- `README.md`
+- `helper/Package.swift`
+- `helper/Sources/CZlib/module.modulemap`
+- `helper/Sources/CZlib/shim.h`
+- `helper/Sources/LimitsCore/LimitsInfo.swift`
+- `helper/Sources/LimitsBLE/LimitsBLE.swift`
+- `helper/Sources/LimitsApp/LimitsMenuBarApp.swift`
+- `helper/Sources/limits-statusline/main.swift`
+- `helper/Sources/limits-cli/main.swift`
+- `helper/Tests/LimitsCoreTests/PlaceholderTests.swift`
+- `helper/Tests/LimitsCoreTests/CZlibTests.swift`
+- `plans/epaper-usage-display/build/task-li-dzk-summary.md` (this summary)
+
+## Verification
+
+All commands ran inside the worktree; `pwd -P` was `/Users/dan/limits/worktrees/li-dzk` before each one.
+
+**First verification command:** `cd helper && swift build && swift test`
+
+- **Result: pass.** `swift build` printed "Build complete! (47.27 sec)".
+- `swift test` printed "✔ Test run with 3 tests in 2 suites passed after 0.007 seconds". The three tests were the placeholder, the windowBits 9 round trip and the 32 KB-window rejection.
+- This run did not capture the exit codes, because the shell was zsh, where bash's `PIPESTATUS` is empty. Both commands still printed success, and the final proof below records exit 0.
+
+**Other checks:**
+
+- **Clean `swift build` with the full log:** exit 0, 0 warnings.
+- **Built executables:**
+
+  | Command | Output | Exit |
+  | --- | --- | --- |
+  | `limits-cli --version` | `limits-cli 0.1.0-dev` | 0 |
+  | `limits-cli --help` | usage | 0 |
+  | `limits-cli`, no arguments | usage on stderr | 64 |
+  | `limits-statusline` | `Limits 0.1.0-dev` | 0 |
+
+- **SwiftPM's native build system** (`swift build` and `swift test` with `--build-system native` and a scratch path, standing in for older CI toolchains): build exit 0 and test exit 0, with 3 tests passed. The only warning was the deprecation notice for that flag.
+- **SF Symbol:** `NSImage(systemSymbolName: "gauge.with.dots.needle.33percent")` resolves, so the placeholder menu-bar item is visible.
+- **`ci.yml`** parses with PyYAML. Its triggers are push, pull_request and workflow_dispatch; the job runs on `macos-latest` in `helper/`, and its run steps are `swift build` and `swift test`.
+- **`git check-ignore`:**
+  - Ignored, as intended: `helper/.build`, `helper/.swiftpm/`, `spike/.venv/`, `__pycache__/`, `dist/`, `*.app/`, `*.dmg`, `*.xcarchive/`, `helper/Packages/` and `.DS_Store`.
+  - Not ignored, as intended: `helper/Fixtures/**/*.bin` and `*.png`, `plans/epaper-usage-display/build/*.md`, `spike/pyproject.toml`, `spike/uv.lock` and `docs/`.
+
+**Final proof command:** `rm -rf helper/.build && (cd helper && swift build && swift test); echo "final proof exit=$?"`
+
+- **Result: pass.** `final proof exit=0`, with 0 warnings in the log.
+- "Build complete!" was printed twice, once for the build and once for the test build.
+- XCTest reported "Executed 0 tests, with 0 failures", which is expected because the tests use Swift Testing.
+- Swift Testing reported "✔ Test run with 3 tests in 2 suites passed after 0.010 seconds".
+
+## Remaining Risks
+
+- **CI has not run.** The repository has no GitHub remote (the plan's open question 1), so `.github/workflows/ci.yml` was checked only by parsing it as YAML and reading it. actionlint is not installed.
+- **The CI toolchain may differ from the local one.** `macos-latest` floats, and its default Xcode may ship an older Swift than the local 6.4.2 (Xcode 27.2). Code that passes locally could then fail in CI. If that happens, pin the runner or select an Xcode version.
+- **Later beads need new test targets.** For example, app-ble-transport verifies with `swift test --filter BLE`, so it must add a test target to `helper/Package.swift`, which is not in its file list.
+- **Bin paths differ by build system.** The local toolchain builds with swiftbuild, which puts products in `.build/out/Products/Debug`, not `.build/debug`. Scripts such as `scripts/build-app.sh` should get the path from `swift build --show-bin-path` instead of hard-coding it.
+- **NOTICE describes ports that haven't happened yet.** It describes the touchbar-layers ports that the later core beads perform. Update it if the ported set changes.
+- **The LICENSE copyright holder came from git.** It is the git `user.name` (Dan Grigsby). Change it if the project should name a different holder, such as "the Limits contributors".
+- **Not in this bead's scope:** `.gc/` and `worktrees/` in the launcher checkout are still not git-ignored. The prepare-worktree step reported this too.
