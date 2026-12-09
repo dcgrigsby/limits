@@ -5,9 +5,9 @@ rig: limits
 rig_root: /Users/dan/limits
 artifact_root: /Users/dan/limits/plans
 requirements_file: /Users/dan/limits/plans/epaper-usage-display/requirements.md
-status: draft
+status: approved
 created_at: 2026-12-09T16:50:00Z
-updated_at: 2026-12-09T16:50:00Z
+updated_at: 2026-12-09T17:00:00Z
 ---
 
 # Implementation Plan: Limits, a desk e-paper display for AI subscription usage
