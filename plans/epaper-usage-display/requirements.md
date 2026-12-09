@@ -4,9 +4,9 @@ phase: requirements
 rig: limits
 rig_root: /Users/dan/limits
 artifact_root: /Users/dan/limits/plans
-status: draft
+status: approved
 created_at: 2026-12-09T15:58:00Z
-updated_at: 2026-12-09T16:25:00Z
+updated_at: 2026-12-09T16:35:00Z
 ---
 
 # Requirements: Limits, a desk e-paper display for AI subscription usage
