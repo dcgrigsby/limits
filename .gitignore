@@ -9,3 +9,28 @@
 .beads/*
 !.beads/identity.toml
 .claude/skills/
+
+# Swift Package Manager and Xcode (helper/)
+.build/
+.swiftpm/
+/helper/Packages/
+xcuserdata/
+DerivedData/
+.netrc
+
+# Python (spike/)
+.venv/
+__pycache__/
+*.py[cod]
+
+# Release artifacts
+/dist/
+*.app/
+*.dmg
+*.pkg
+*.xcarchive/
+*.dSYM/
+*.dSYM.zip
+
+# macOS
+.DS_Store

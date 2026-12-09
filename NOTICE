@@ -1,0 +1,38 @@
+Limits
+Copyright (c) 2026 Dan Grigsby
+Licensed under the MIT License; see LICENSE.
+
+This product includes work derived from touchbar-layers
+(https://github.com/Genesius001/touchbar-layers), read at commit
+39b9b2fe7ccf3048a6a0f5384458e1bf2a3e8d0a. Limits ports its usage
+normalization (lib/quota-core.mjs) and tests (test/quota-core.test.mjs),
+its Codex app-server client (ai-quota.mjs), its Claude Code status-line
+hook (scripts/claude-statusline.mjs) and optional probe
+(scripts/claude-probe.py), and reuses its sanitized Codex app-server sample
+(docs/samples/codex-app-server.sanitized.json) as a test fixture.
+
+touchbar-layers is distributed under the following licence:
+
+-------------------------------------------------------------------------------
+MIT License
+
+Copyright (c) 2026 Genesius001
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-------------------------------------------------------------------------------
