@@ -1,7 +1,9 @@
 import AppKit
 import Foundation
+import LimitsBLE
 import LimitsCore
 import Observation
+import os
 
 /// The app's state and its collection loop: every 5 minutes, on wake, when
 /// the status-line cache changes, and on "Refresh now".
@@ -30,6 +32,9 @@ final class AppModel {
 
     @ObservationIgnored let files: ClaudeStatusLineFiles
     @ObservationIgnored let clock = ClockFormat()
+    /// The home folder holding `.claude/settings.json`.
+    @ObservationIgnored let claudeHome = AppEnvironment.claudeHome
+    @ObservationIgnored let bluetooth = BluetoothHub()
     @ObservationIgnored private let settingsStore: SettingsStore
     @ObservationIgnored private let collector: Collector
     @ObservationIgnored private let sleep = SleepFlag()
@@ -43,6 +48,10 @@ final class AppModel {
     @ObservationIgnored private var watcher: FileChangeWatcher?
     @ObservationIgnored private var observers: [NSObjectProtocol] = []
     @ObservationIgnored private var started = false
+    /// Set by `settings.json` from a newer build, which onboarding must not overwrite.
+    @ObservationIgnored private var settingsFromNewerBuild = false
+    /// Set once "Uninstall Limits…" starts: nothing may write files after it.
+    @ObservationIgnored private(set) var isUninstalling = false
 
     /// `files.directory` holds every Limits file; `LIMITS_SUPPORT_DIR`
     /// replaces it for QA runs.
@@ -50,7 +59,8 @@ final class AppModel {
         self.files = files
         settingsStore = SettingsStore(root: files.directory)
         collector = Collector(store: SnapshotStore(root: files.directory))
-        push = PushController(sleep: sleep)
+        let bluetooth = self.bluetooth
+        push = PushController(sleep: sleep) { device in bluetooth.uploader(for: device.identifier) }
         settings = .defaults
         loadSettings()
     }
@@ -61,6 +71,9 @@ final class AppModel {
         guard !started else { return }
         started = true
         loginItem = LoginItem.state
+        if let device = settings.pairedDevice {
+            Task { await bluetooth.seed(device) }
+        }
         push.configure(device: settings.pairedDevice)
 
         let center = NSWorkspace.shared.notificationCenter
@@ -149,6 +162,7 @@ final class AppModel {
     /// Collects the enabled providers (or only those in `only`), then
     /// updates the menu and offers a frame to the display.
     func collect(_ trigger: CollectionTrigger, only: Set<String>? = nil) async {
+        guard !isUninstalling else { return }
         var providers = UsageProviders.enabled(in: settings, files: files)
         if let only { providers = providers.filter { only.contains($0.id) } }
 
@@ -163,19 +177,25 @@ final class AppModel {
         if report.calledAny { lastCollectedAt = report.finishedAt }
         storageProblem = report.storeError
         rebuildStatuses()
+        guard !isUninstalling else { return }
 
-        let state = DisplayState(
-            providers: settings.enabledProviderIDs.map {
-                DisplayState.Provider(id: $0, name: UsageProviders.displayName($0), snapshot: snapshots[$0])
-            },
-            now: Date()
-        )
+        let state = displayState(now: Date())
         await push.collectionFinished(called: report.calledAny, success: report.anySuccess, state: state)
         pushStatus = await push.statusText(clock: clock)
     }
 
+    /// What the dashboard shows now, from the last snapshots.
+    func displayState(now: Date) -> DisplayState {
+        DisplayState(
+            providers: settings.enabledProviderIDs.map {
+                DisplayState.Provider(id: $0, name: UsageProviders.displayName($0), snapshot: snapshots[$0])
+            },
+            now: now
+        )
+    }
+
     private func rebuildStatuses() {
-        let installed = ClaudeStatusLineInstallation.isInstalled()
+        let installed = ClaudeStatusLineInstallation.isInstalled(homeDirectory: claudeHome)
         let now = Date()
         statuses = settings.enabledProviderIDs.map { id in
             ProviderStatus.describe(
@@ -252,6 +272,7 @@ final class AppModel {
     }
 
     private func changeSettings(_ change: (inout LimitsSettings) -> Void) {
+        guard !isUninstalling else { return }
         do {
             settings = try settingsStore.update(change)
             if storageProblem?.hasPrefix("Settings") == true { storageProblem = nil }
@@ -271,6 +292,7 @@ final class AppModel {
             case .reset(.newerVersion):
                 // A newer build wrote this file: use the defaults without
                 // overwriting it until the user changes a setting.
+                settingsFromNewerBuild = true
                 storageProblem = "Settings are from a newer Limits; using defaults"
             case let outcome where outcome.needsSave:
                 try settingsStore.save(settings)
@@ -282,5 +304,73 @@ final class AppModel {
         }
         snapshots = (try? collector.store.load()) ?? [:]
         rebuildStatuses()
+    }
+
+    // MARK: - Onboarding and pairing
+
+    /// First run: onboarding has not been finished or dismissed. A settings
+    /// file from a newer build is left alone, so it does not count.
+    var needsOnboarding: Bool { !settings.onboardingCompleted && !settingsFromNewerBuild }
+
+    func completeOnboarding() {
+        guard !settings.onboardingCompleted else { return }
+        changeSettings { $0.onboardingCompleted = true }
+    }
+
+    /// The status line was installed or removed: the Claude line in the menu
+    /// changes, and the tee may already have data.
+    func statusLineChanged() {
+        rebuildStatuses()
+        Task { await collect(.settings, only: ["claude"]) }
+    }
+
+    /// Pairs `found`: reads its config, pushes the current dashboard drawn
+    /// for that config, then saves the device and its config. The device is
+    /// saved only after the push works, so a display that cannot take a
+    /// frame is never paired.
+    func pair(_ found: ODDiscoveredDevice) async throws(ODUploadError) -> PairedDevice {
+        let state = displayState(now: Date())
+        let uploader = bluetooth.uploader(for: found.identifier)
+        let drawn = OSAllocatedUnfairLock<RenderedDashboard?>(initialState: nil)
+        let result = try await uploader.send { config, chunkSize in
+            let size = config.display.logicalSize
+            let rendered = DashboardRenderer.render(state, width: size.width, height: size.height)
+            drawn.withLock { $0 = rendered }
+            return try ODFrameEncoder.upload(
+                for: rendered.bitmap, display: config.display, chunkSize: chunkSize, refresh: .full)
+        }
+        let pushedAt = Date()
+        let device = PairedDevice(
+            identifier: found.identifier,
+            name: found.displayName,
+            displayConfig: CachedDisplayConfig(result.config, readAt: pushedAt))
+        changeSettings { $0.pairedDevice = device }
+        if let rendered = drawn.withLock({ $0 }) {
+            await push.adoptFirstPush(device: device, frame: PushFrame(rendered, updatedAt: state.now), at: pushedAt)
+        }
+        pushStatus = await push.statusText(clock: clock)
+        return device
+    }
+
+    /// Forgets the paired display. The display keeps its last image.
+    func forgetDisplay() {
+        changeSettings { $0.pairedDevice = nil }
+        Task { pushStatus = await push.statusText(clock: clock) }
+    }
+
+    // MARK: - Uninstall
+
+    /// Stops collecting, watching and pushing, so nothing writes to the
+    /// support folder while "Uninstall Limits…" deletes it.
+    func prepareForUninstall() {
+        isUninstalling = true
+        timerTask?.cancel()
+        timerTask = nil
+        watcher?.stop()
+        watcher = nil
+        let center = NSWorkspace.shared.notificationCenter
+        observers.forEach(center.removeObserver)
+        observers.removeAll()
+        push.configure(device: nil)
     }
 }

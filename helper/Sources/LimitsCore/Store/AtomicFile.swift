@@ -9,6 +9,13 @@ public enum LimitsDirectory {
             ?? URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Library/Application Support")
         return base.appendingPathComponent("Limits", isDirectory: true)
     }
+
+    /// `~/Library/Logs/Limits/`.
+    public static var logs: URL {
+        let library = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask).first
+            ?? URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Library")
+        return library.appendingPathComponent("Logs/Limits", isDirectory: true)
+    }
 }
 
 /// Errors from writing a file atomically.

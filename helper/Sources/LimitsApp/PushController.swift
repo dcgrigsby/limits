@@ -15,11 +15,9 @@ final class SleepFlag: Sendable {
 }
 
 /// Owns the `PushCoordinator` for the paired display, renders a frame after
-/// each collection and offers it.
-///
-/// Pairing and the Bluetooth transport land later (app-pairing-onboarding and
-/// app-ble-transport). Until then there is no paired device, or no uploader
-/// for one, and every call here does nothing but report that.
+/// each collection and offers it. With no paired display every call here
+/// does nothing but report that. Pairing pushes its first frame itself and
+/// hands it over with `adoptFirstPush`.
 @MainActor
 final class PushController {
     /// Builds the uploader for a paired device; `nil` when this build cannot talk to it.
@@ -51,6 +49,15 @@ final class PushController {
         }
     }
 
+    /// Takes over after pairing: follows `device` and records `frame`, which
+    /// pairing already put on the display, so it is not pushed again at once.
+    func adoptFirstPush(device: PairedDevice, frame: PushFrame, at pushedAt: Date) async {
+        configure(device: device)
+        guard let coordinator else { return }
+        await coordinator.clearBlock()
+        await coordinator.adoptPush(frame, at: pushedAt)
+    }
+
     func systemDidWake() async {
         await coordinator?.systemDidWake()
     }
@@ -75,10 +82,10 @@ final class PushController {
         guard let device else { return "No display paired" }
         guard let coordinator else { return "\(device.name): not reachable in this build" }
         let state = await coordinator.state
-        let last = state.lastPushAt.map { "Last push \(clock.time($0))" } ?? "Not pushed yet"
+        let last = "\(device.name): " + (state.lastPushAt.map { "last push \(clock.time($0))" } ?? "not pushed yet")
         switch await coordinator.lastOutcome {
         case .failed(_, let error)?:
-            return "\(last) · last attempt failed: \(error)"
+            return "\(last) · \(error.message)"
         default:
             return last
         }
