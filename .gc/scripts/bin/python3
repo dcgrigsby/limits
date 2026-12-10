@@ -1,5 +1,13 @@
 #!/bin/sh
 # python3 with PyYAML for Gas City gate scripts, via uv (no global installs).
+# Guard against recursion: uv searches PATH for an interpreter, and this file is on PATH as "python3".
+if [ -n "${LIMITS_PY_SHIM_ACTIVE:-}" ]; then echo "python3 shim: recursion detected" >&2; exit 126; fi
+export LIMITS_PY_SHIM_ACTIVE=1
+SELF_DIR="$(cd "$(dirname "$0")" && pwd)"
+PATH="$(printf '%s' "$PATH" | tr ':' '\n' | while IFS= read -r p; do
+  [ -n "$p" ] && [ "$(cd "$p" 2>/dev/null && pwd)" != "$SELF_DIR" ] && printf '%s:' "$p"
+done)"
+export PATH="${PATH%:}"
 # Gate checks can run with a minimal PATH, so fall back to common uv locations.
 UV="$(command -v uv 2>/dev/null || true)"
 for c in /opt/homebrew/bin/uv /usr/local/bin/uv "$(/usr/bin/python3 -c 'import os,pwd; print(pwd.getpwuid(os.getuid()).pw_dir)' 2>/dev/null)/.local/bin/uv"; do
