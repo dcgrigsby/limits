@@ -10,15 +10,15 @@ methodology:
 producer:
   formula: do-work
   stage: implement
-  attempt: 2
+  attempt: 3
 status: approved
 source_anchor: li-dzk
-step_bead: li-01s7
-prior_step_beads: [li-xr3, li-384b, li-540k, li-ntbj, li-kvzk, li-yy09]
+step_bead: li-mt3s
+prior_step_beads: [li-xr3, li-384b, li-540k, li-ntbj, li-kvzk, li-yy09, li-01s7]
 worktree: /Users/dan/limits/worktrees/li-dzk
 base_revision: 0e1a5fb66191b590e18fb6a3765d45aa973b7b24
 created_at: "2026-12-09T20:58:00Z"
-updated_at: "2026-12-10T02:55:00Z"
+updated_at: "2026-12-10T03:00:00Z"
 trace:
   upstream:
     - path: beads/li-dzk
@@ -149,6 +149,12 @@ Added:
 ## Verification
 
 All commands ran inside the worktree; `pwd -P` was `/Users/dan/limits/worktrees/li-dzk` before each one.
+
+**Workflow li-kquy, attempt 3 (step li-mt3s, 2026-12-10 03:00Z).** The attempt 2 gate (validation loop li-c9fv) recorded `{"action":"fail","attempt":"2","outcome":"fail"}` in `gc.attempt_log`, with no validation error text. A gate trace from the attempt 2 run shows the controller runs the gate with `HOME=/Users/dan/gas-city`. The first `python3` call (the `.gc/scripts/bin/python3` uv shim) took 88 s (02:48:22 to 02:49:50) and returned an empty value. That fits a cold uv cache under that HOME (`/Users/dan/gas-city/.cache/uv`). It is a gate-environment problem, not a defect in this summary. That cache is now populated. This attempt made no source changes and updated only this summary's attempt metadata and this entry.
+
+- First verification command: `cd helper && swift build && swift test`. **Result: pass.** "Build complete! (0.99 sec)", then "✔ Test run with 3 tests in 2 suites passed after 0.003 seconds".
+- Gate under the controller's environment: `env -i HOME=/Users/dan/gas-city GC_HOME=/Users/dan/.gc PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin GC_BEAD_ID=li-mt3s .gc/scripts/checks/build-artifact-valid.sh` from the worktree: exit 0 in 0.9 s.
+- Final proof command: `rm -rf helper/.build && (cd helper && swift build && swift test); echo "final proof exit=$?"`, then the same gate command. **Result: pass.** The clean build had 0 warnings, then "Build complete!", then "✔ Test run with 3 tests in 2 suites passed after 0.004 seconds", and `final proof exit=0`. The gate printed "build artifact valid: schema=gc.build.implementation-summary.v1", exit 0 in 0.7 s.
 
 **Workflow li-kquy, attempt 2 (step li-01s7, 2026-12-10 02:55Z).** The attempt 1 gate (validation loop li-c9fv) recorded `{"action":"timeout","attempt":"1","outcome":"timeout"}` in `gc.attempt_log`: the 5-minute check timed out, and it reported no validation error. Run by hand, the same check finishes in 1–3 seconds with exit 0, so the timeout looks environmental, on the dispatcher side. This attempt changed no source and recomputed every `sha256` hash in `trace.upstream` (all 15 match). It updated only this summary's attempt and step ids and added this record. Unresolved: the cause of the dispatcher-side timeout. At 02:46:30Z another session added debug tracing to this worktree's copy of `.gc/scripts/checks/build-artifact-valid.sh`. That tracing appends stderr to a scratchpad log, and the edit is left uncommitted and untouched.
 
