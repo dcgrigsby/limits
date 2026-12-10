@@ -17,6 +17,9 @@ public struct ProviderSnapshot: Sendable, Hashable, Codable {
     public var errorAt: Date?
     /// Which collector produced the windows, such as `codex-app-server` or `claude-statusline`.
     public var source: String?
+    /// When the provider was last asked and any 429 wait, so `Backoff`
+    /// limits survive a restart. Only providers that call a server have it.
+    public var backoff: BackoffState?
 
     public init(
         windows: [UsageWindow] = [],
@@ -24,7 +27,8 @@ public struct ProviderSnapshot: Sendable, Hashable, Codable {
         fetchedAt: Date? = nil,
         error: String? = nil,
         errorAt: Date? = nil,
-        source: String? = nil
+        source: String? = nil,
+        backoff: BackoffState? = nil
     ) {
         self.windows = windows
         self.plan = plan
@@ -32,6 +36,7 @@ public struct ProviderSnapshot: Sendable, Hashable, Codable {
         self.error = error
         self.errorAt = errorAt
         self.source = source
+        self.backoff = backoff
     }
 }
 

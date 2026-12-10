@@ -1,0 +1,229 @@
+import AppKit
+import Foundation
+import LimitsCore
+import Observation
+
+/// The app's state and its collection loop: every 5 minutes, on wake, when
+/// the status-line cache changes, and on "Refresh now".
+@MainActor
+@Observable
+final class AppModel {
+    /// The settings as last loaded or saved.
+    private(set) var settings: LimitsSettings
+    /// The enabled providers, in display order, as the menu shows them.
+    private(set) var statuses: [ProviderStatus] = []
+    /// When the last collection finished.
+    private(set) var lastCollectedAt: Date?
+    /// Whether a collection is running.
+    private(set) var isCollecting = false
+    /// The display line: "No display paired", or the last push time.
+    private(set) var pushStatus = "No display paired"
+    /// A problem with `settings.json` or `snapshots.json`, for the menu.
+    private(set) var storageProblem: String?
+    /// The login item toggle.
+    private(set) var loginItem = LoginItem.State(enabled: false)
+
+    @ObservationIgnored let files: ClaudeStatusLineFiles
+    @ObservationIgnored let clock = ClockFormat()
+    @ObservationIgnored private let settingsStore: SettingsStore
+    @ObservationIgnored private let collector: Collector
+    @ObservationIgnored private let sleep = SleepFlag()
+    @ObservationIgnored private let push: PushController
+    @ObservationIgnored private var outcomes: [String: ProviderCollectionOutcome] = [:]
+    @ObservationIgnored private var snapshots: [String: ProviderSnapshot] = [:]
+    @ObservationIgnored private var running = 0
+    @ObservationIgnored private var timerTask: Task<Void, Never>?
+    @ObservationIgnored private var watcher: FileChangeWatcher?
+    @ObservationIgnored private var observers: [NSObjectProtocol] = []
+    @ObservationIgnored private var started = false
+
+    /// `files.directory` holds every Limits file; `LIMITS_SUPPORT_DIR`
+    /// replaces it for QA runs.
+    init(files: ClaudeStatusLineFiles = .standard()) {
+        self.files = files
+        settingsStore = SettingsStore(root: files.directory)
+        collector = Collector(store: SnapshotStore(root: files.directory))
+        push = PushController(sleep: sleep)
+        settings = .defaults
+        loadSettings()
+    }
+
+    /// Starts the timer, the wake and sleep observers and the cache watch,
+    /// and runs the first collection.
+    func start() {
+        guard !started else { return }
+        started = true
+        loginItem = LoginItem.state
+        push.configure(device: settings.pairedDevice)
+
+        let center = NSWorkspace.shared.notificationCenter
+        observers.append(center.addObserver(
+            forName: NSWorkspace.willSleepNotification, object: nil, queue: .main
+        ) { [sleep] _ in
+            sleep.set(true)
+        })
+        observers.append(center.addObserver(
+            forName: NSWorkspace.didWakeNotification, object: nil, queue: .main
+        ) { [weak self, sleep] _ in
+            sleep.set(false)
+            Task { @MainActor in await self?.systemDidWake() }
+        })
+
+        let watcher = FileChangeWatcher(fileURL: files.cache) { [weak self] in
+            Task { @MainActor in await self?.collect(.statusLine, only: ["claude"]) }
+        }
+        do {
+            try watcher.start()
+            self.watcher = watcher
+        } catch {
+            storageProblem = "Cannot watch \(files.directory.path): \(error)"
+        }
+
+        timerTask = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(Collector.interval))
+                guard !Task.isCancelled else { return }
+                await self?.collect(.timer)
+            }
+        }
+        Task { await collect(.launch) }
+    }
+
+    // MARK: - Collection
+
+    func refreshNow() {
+        Task { await collect(.manual) }
+    }
+
+    private func systemDidWake() async {
+        await push.systemDidWake()
+        await collect(.wake)
+    }
+
+    /// Collects the enabled providers (or only those in `only`), then
+    /// updates the menu and offers a frame to the display.
+    func collect(_ trigger: CollectionTrigger, only: Set<String>? = nil) async {
+        var providers = UsageProviders.enabled(in: settings, files: files)
+        if let only { providers = providers.filter { only.contains($0.id) } }
+
+        running += 1
+        isCollecting = true
+        let report = await collector.collect(providers, trigger: trigger)
+        running -= 1
+        isCollecting = running > 0
+
+        for (id, outcome) in report.outcomes { outcomes[id] = outcome }
+        snapshots = report.snapshots
+        if report.calledAny { lastCollectedAt = report.finishedAt }
+        storageProblem = report.storeError
+        rebuildStatuses()
+
+        let state = DisplayState(
+            providers: settings.enabledProviderIDs.map {
+                DisplayState.Provider(id: $0, name: UsageProviders.displayName($0), snapshot: snapshots[$0])
+            },
+            now: Date()
+        )
+        await push.collectionFinished(called: report.calledAny, success: report.anySuccess, state: state)
+        pushStatus = await push.statusText(clock: clock)
+    }
+
+    private func rebuildStatuses() {
+        let installed = ClaudeStatusLineInstallation.isInstalled()
+        let now = Date()
+        statuses = settings.enabledProviderIDs.map { id in
+            ProviderStatus.describe(
+                id: id,
+                name: UsageProviders.displayName(id),
+                snapshot: snapshots[id],
+                outcome: outcomes[id],
+                statusLineInstalled: installed,
+                now: now,
+                clock: clock
+            )
+        }
+    }
+
+    /// When Codex (or another provider that obeys backoff) may next be
+    /// asked, if "Refresh now" would have to wait for it.
+    var nextAllowedText: String? {
+        let waits = statuses.compactMap { status -> Date? in
+            if case .waiting(let until)? = outcomes[status.id], until > Date() { return until }
+            return nil
+        }
+        return waits.min().map { "Next server check at \(clock.time($0))" }
+    }
+
+    // MARK: - Settings
+
+    /// The providers in display order with their switches, including disabled ones.
+    var providerSettings: [ProviderSetting] { settings.providers }
+
+    func setEnabled(_ id: String, _ enabled: Bool) {
+        changeSettings { settings in
+            guard let index = settings.providers.firstIndex(where: { $0.id == id }) else { return }
+            settings.providers[index].enabled = enabled
+        }
+        Task { await collect(.settings, only: enabled ? [id] : []) }
+    }
+
+    /// Moves a provider up (`-1`) or down (`+1`) in the display order.
+    func move(_ id: String, by offset: Int) {
+        changeSettings { settings in
+            guard let index = settings.providers.firstIndex(where: { $0.id == id }) else { return }
+            let target = index + offset
+            guard settings.providers.indices.contains(target) else { return }
+            settings.providers.swapAt(index, target)
+        }
+        Task { await collect(.settings, only: []) }
+    }
+
+    func setClaudeProbe(_ on: Bool) {
+        changeSettings { $0.optIns.claudeProbe = on }
+    }
+
+    func setClaudeOAuth(_ on: Bool) {
+        changeSettings { $0.optIns.claudeOAuth = on }
+    }
+
+    func setLaunchAtLogin(_ on: Bool) {
+        loginItem = LoginItem.set(on)
+    }
+
+    func refreshLoginItem() {
+        loginItem = LoginItem.state
+    }
+
+    private func changeSettings(_ change: (inout LimitsSettings) -> Void) {
+        do {
+            settings = try settingsStore.update(change)
+            if storageProblem?.hasPrefix("Settings") == true { storageProblem = nil }
+        } catch {
+            change(&settings)
+            storageProblem = "Settings not saved: \(error)"
+        }
+        push.configure(device: settings.pairedDevice)
+        rebuildStatuses()
+    }
+
+    private func loadSettings() {
+        do {
+            let load = try settingsStore.load()
+            settings = load.settings
+            switch load.outcome {
+            case .reset(.newerVersion):
+                // A newer build wrote this file: use the defaults without
+                // overwriting it until the user changes a setting.
+                storageProblem = "Settings are from a newer Limits; using defaults"
+            case let outcome where outcome.needsSave:
+                try settingsStore.save(settings)
+            default:
+                break
+            }
+        } catch {
+            storageProblem = "Settings unreadable: \(error)"
+        }
+        snapshots = (try? collector.store.load()) ?? [:]
+        rebuildStatuses()
+    }
+}
