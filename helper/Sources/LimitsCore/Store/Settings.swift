@@ -83,16 +83,28 @@ public struct OptIns: Sendable, Hashable, Codable {
     public var claudeProbe: Bool
     /// The Claude OAuth usage endpoint.
     public var claudeOAuth: Bool
+    /// Seconds between probe runs: 10 minutes unless the user picks another
+    /// cadence, never less than `ClaudeProbeSchedule.minimumInterval`.
+    public var claudeProbeInterval: TimeInterval
 
-    public init(claudeProbe: Bool = false, claudeOAuth: Bool = false) {
+    public init(
+        claudeProbe: Bool = false,
+        claudeOAuth: Bool = false,
+        claudeProbeInterval: TimeInterval = ClaudeProbeSchedule.defaultInterval
+    ) {
         self.claudeProbe = claudeProbe
         self.claudeOAuth = claudeOAuth
+        self.claudeProbeInterval = ClaudeProbeSchedule.clamped(claudeProbeInterval)
     }
 
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         claudeProbe = try container.decodeIfPresent(Bool.self, forKey: .claudeProbe) ?? false
         claudeOAuth = try container.decodeIfPresent(Bool.self, forKey: .claudeOAuth) ?? false
+        claudeProbeInterval = ClaudeProbeSchedule.clamped(
+            try container.decodeIfPresent(TimeInterval.self, forKey: .claudeProbeInterval)
+                ?? ClaudeProbeSchedule.defaultInterval
+        )
     }
 }
 
