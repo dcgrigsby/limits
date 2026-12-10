@@ -22,6 +22,11 @@ final class AppModel {
     private(set) var storageProblem: String?
     /// The login item toggle.
     private(set) var loginItem = LoginItem.State(enabled: false)
+    /// The last Claude probe's result, for Settings: "Last probe at 1:05 PM:
+    /// Claude data refreshed", or why it could not run.
+    private(set) var probeStatus: String?
+    /// Whether a probe is running.
+    private(set) var isProbing = false
 
     @ObservationIgnored let files: ClaudeStatusLineFiles
     @ObservationIgnored let clock = ClockFormat()
@@ -33,6 +38,8 @@ final class AppModel {
     @ObservationIgnored private var snapshots: [String: ProviderSnapshot] = [:]
     @ObservationIgnored private var running = 0
     @ObservationIgnored private var timerTask: Task<Void, Never>?
+    @ObservationIgnored private var probeTask: Task<Void, Never>?
+    @ObservationIgnored private var lastProbeAt: Date?
     @ObservationIgnored private var watcher: FileChangeWatcher?
     @ObservationIgnored private var observers: [NSObjectProtocol] = []
     @ObservationIgnored private var started = false
@@ -87,6 +94,45 @@ final class AppModel {
             }
         }
         Task { await collect(.launch) }
+        restartProbeLoop()
+    }
+
+    // MARK: - Claude probe
+
+    /// Runs the opt-in probe on its cadence while it is on, Claude is shown
+    /// and the Mac is awake. Settings changes restart the loop.
+    private func restartProbeLoop() {
+        probeTask?.cancel()
+        probeTask = nil
+        guard started, settings.optIns.claudeProbe else { return }
+        probeTask = Task { [weak self] in
+            while !Task.isCancelled {
+                guard let self else { return }
+                let interval = self.settings.optIns.claudeProbeInterval
+                if ClaudeProbeSchedule.isDue(lastRunAt: self.lastProbeAt, interval: interval, now: Date()) {
+                    await self.probeOnce()
+                }
+                let next = (self.lastProbeAt ?? Date()).addingTimeInterval(interval)
+                let wait = max(30, next.timeIntervalSinceNow)
+                try? await Task.sleep(for: .seconds(wait))
+            }
+        }
+    }
+
+    private func probeOnce() async {
+        guard settings.optIns.claudeProbe,
+              settings.enabledProviderIDs.contains("claude"),
+              !sleep.isAsleep,
+              !isProbing else { return }
+        isProbing = true
+        let startedAt = Date()
+        lastProbeAt = startedAt
+        let outcome = await ClaudeProbeProvider(files: files).run()
+        isProbing = false
+        probeStatus = "Last probe at \(clock.time(startedAt)): \(outcome.message)"
+        // The cache watch usually collects already; this makes sure the menu
+        // catches a change that landed just as the probe stopped.
+        if outcome == .updated { await collect(.statusLine, only: ["claude"]) }
     }
 
     // MARK: - Collection
@@ -180,6 +226,13 @@ final class AppModel {
 
     func setClaudeProbe(_ on: Bool) {
         changeSettings { $0.optIns.claudeProbe = on }
+        if !on { probeStatus = nil }
+        restartProbeLoop()
+    }
+
+    func setClaudeProbeInterval(_ interval: TimeInterval) {
+        changeSettings { $0.optIns.claudeProbeInterval = ClaudeProbeSchedule.clamped(interval) }
+        restartProbeLoop()
     }
 
     func setClaudeOAuth(_ on: Bool) {

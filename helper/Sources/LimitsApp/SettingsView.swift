@@ -6,6 +6,14 @@ import SwiftUI
 struct SettingsView: View {
     let model: AppModel
 
+    /// The cadences offered, plus the stored one if it is not among them.
+    private var probeChoices: [TimeInterval] {
+        let current = model.settings.optIns.claudeProbeInterval
+        return ClaudeProbeSchedule.choices.contains(current)
+            ? ClaudeProbeSchedule.choices
+            : (ClaudeProbeSchedule.choices + [current]).sorted()
+    }
+
     var body: some View {
         Form {
             Section("Providers") {
@@ -47,9 +55,31 @@ struct SettingsView: View {
                     "Background Claude probe",
                     isOn: Binding(get: { model.settings.optIns.claudeProbe }, set: { model.setClaudeProbe($0) })
                 )
-                Text("Sends a tiny Claude request about every 10 minutes (about 144 a day), using your quota.")
+                Picker(
+                    "Probe every",
+                    selection: Binding(
+                        get: { model.settings.optIns.claudeProbeInterval },
+                        set: { model.setClaudeProbeInterval($0) }
+                    )
+                ) {
+                    ForEach(probeChoices, id: \.self) { interval in
+                        Text("\(Int(interval / 60)) minutes").tag(interval)
+                    }
+                }
+                .disabled(!model.settings.optIns.claudeProbe)
+                Text(ClaudeProbeSchedule.costDescription(interval: model.settings.optIns.claudeProbeInterval))
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                Text("It runs claude in \(ClaudeProbeProvider.folderHint) and needs the Claude status line. "
+                    + "It never signs in or trusts the folder for you: if Claude Code asks, the probe stops and says so here.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                if let status = model.probeStatus {
+                    Text(model.isProbing ? "Probing…" : status)
+                        .font(.caption)
+                } else if model.isProbing {
+                    Text("Probing…").font(.caption)
+                }
                 Toggle(
                     "Claude usage endpoint",
                     isOn: Binding(get: { model.settings.optIns.claudeOAuth }, set: { model.setClaudeOAuth($0) })
@@ -57,7 +87,7 @@ struct SettingsView: View {
                 Text("Reads Claude Code's sign-in token from the Keychain when it collects. The endpoint is undocumented.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                Text("Both are off by default. This build saves the choice; the collectors arrive in a later update.")
+                Text("Both are off by default. This build saves the usage-endpoint choice; its collector arrives in a later update.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
