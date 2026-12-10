@@ -84,6 +84,16 @@ public final class SnapshotStore: @unchecked Sendable {
         try update(provider) { $0.merging(failure: error, at: errorAt) }
     }
 
+    /// Saves the provider's `Backoff` timing, leaving its windows and error alone.
+    @discardableResult
+    public func recordBackoff(provider: String, _ backoff: BackoffState?) throws -> ProviderSnapshot {
+        try update(provider) { snapshot in
+            var next = snapshot
+            next.backoff = backoff
+            return next
+        }
+    }
+
     private func update(_ provider: String, _ change: (ProviderSnapshot) -> ProviderSnapshot) throws -> ProviderSnapshot {
         lock.lock()
         defer { lock.unlock() }
