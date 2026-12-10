@@ -26,8 +26,9 @@ public enum AtomicFile {
     /// The mode of directories Limits creates.
     public static let directoryMode: Int = 0o700
 
-    /// Writes `data` to `url`, creating its directory (mode 0700) if needed.
-    public static func write(_ data: Data, to url: URL) throws {
+    /// Writes `data` to `url` with `mode` (0600 unless a caller must keep
+    /// another file's mode), creating its directory (mode 0700) if needed.
+    public static func write(_ data: Data, to url: URL, mode: mode_t = fileMode) throws {
         let directory = url.deletingLastPathComponent()
         try FileManager.default.createDirectory(
             at: directory,
@@ -37,7 +38,7 @@ public enum AtomicFile {
 
         let tempURL = directory.appendingPathComponent(".\(url.lastPathComponent).\(UUID().uuidString).tmp")
         let tempPath = tempURL.path
-        let fd = open(tempPath, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, fileMode)
+        let fd = open(tempPath, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, mode)
         guard fd >= 0 else { throw posixError("open", tempPath) }
 
         var renamed = false
@@ -45,7 +46,7 @@ public enum AtomicFile {
         do {
             defer { close(fd) }
             // The umask can only clear bits, but set the mode explicitly anyway.
-            guard fchmod(fd, fileMode) == 0 else { throw posixError("fchmod", tempPath) }
+            guard fchmod(fd, mode) == 0 else { throw posixError("fchmod", tempPath) }
             try data.withUnsafeBytes { buffer in
                 var offset = 0
                 while offset < buffer.count {
