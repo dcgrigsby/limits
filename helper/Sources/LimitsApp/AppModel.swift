@@ -182,8 +182,12 @@ final class AppModel {
         changeSettings { $0.optIns.claudeProbe = on }
     }
 
+    /// Call with `true` only after the user has agreed to
+    /// `ClaudeOAuthUsageProvider.consentText`. Claude is collected again
+    /// at once from the newly chosen source.
     func setClaudeOAuth(_ on: Bool) {
         changeSettings { $0.optIns.claudeOAuth = on }
+        Task { await collect(.settings, only: ["claude"]) }
     }
 
     func setLaunchAtLogin(_ on: Bool) {

@@ -65,14 +65,18 @@ public struct CodexUsageProvider: UsageProvider {
 /// The providers this build can collect, and their display names.
 public enum UsageProviders {
     /// The enabled providers in display order. Providers this build has no
-    /// collector for (such as the opt-in ones, before they land) are left out.
+    /// collector for are left out. Claude comes from the status-line cache,
+    /// or from the OAuth usage endpoint when `optIns.claudeOAuth` is on; the
+    /// OAuth provider touches the Keychain only when it is called.
     public static func enabled(
         in settings: LimitsSettings,
         files: ClaudeStatusLineFiles,
-        codex: CodexAppServerProvider = CodexAppServerProvider()
+        codex: CodexAppServerProvider = CodexAppServerProvider(),
+        claudeOAuth: @autoclosure () -> ClaudeOAuthUsageProvider = ClaudeOAuthUsageProvider()
     ) -> [any UsageProvider] {
         settings.enabledProviderIDs.compactMap { id -> (any UsageProvider)? in
             switch id {
+            case "claude" where settings.optIns.claudeOAuth: claudeOAuth()
             case "claude": ClaudeStatusLineUsageProvider(reader: ClaudeStatusLineProvider(cacheURL: files.cache))
             case "codex": CodexUsageProvider(provider: codex)
             default: nil

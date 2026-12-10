@@ -5,6 +5,8 @@ import SwiftUI
 /// by default) and the login item.
 struct SettingsView: View {
     let model: AppModel
+    /// Set while the Keychain consent question is showing.
+    @State private var askingOAuthConsent = false
 
     var body: some View {
         Form {
@@ -52,12 +54,19 @@ struct SettingsView: View {
                     .foregroundStyle(.secondary)
                 Toggle(
                     "Claude usage endpoint",
-                    isOn: Binding(get: { model.settings.optIns.claudeOAuth }, set: { model.setClaudeOAuth($0) })
+                    isOn: Binding(
+                        get: { model.settings.optIns.claudeOAuth },
+                        set: { on in
+                            // Turning it on asks first: nothing touches the
+                            // Keychain until the user agrees.
+                            if on { askingOAuthConsent = true } else { model.setClaudeOAuth(false) }
+                        }
+                    )
                 )
-                Text("Reads Claude Code's sign-in token from the Keychain when it collects. The endpoint is undocumented.")
+                Text("Reads Claude Code's sign-in token from the Keychain when it collects. The endpoint is undocumented and may change.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                Text("Both are off by default. This build saves the choice; the collectors arrive in a later update.")
+                Text("Both are off by default. The background probe arrives in a later update.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -79,6 +88,12 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
+        .alert(ClaudeOAuthUsageProvider.consentTitle, isPresented: $askingOAuthConsent) {
+            Button("Allow Keychain Access") { model.setClaudeOAuth(true) }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text(ClaudeOAuthUsageProvider.consentText)
+        }
         .frame(width: 440)
         .fixedSize(horizontal: false, vertical: true)
         .onAppear { model.refreshLoginItem() }
