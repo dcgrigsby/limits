@@ -11,7 +11,8 @@ Trigger: a `build-from-convoy` run on this rig has closed.
 3. Verify the merge: `cd helper && swift build && swift test`. If `spike/` changed, also run `cd spike && uv run python gen_golden_vectors.py` and check that `git diff --exit-code -- helper/Fixtures/opendisplay` is clean.
 4. Fast-forward `master` to the verified merge and push.
 5. Move any leftover item worktree that has no commits of its own onto the new `master` (`git -C worktrees/<bead> checkout --detach master`), because the prepare step reuses existing worktrees as they are.
-6. Relaunch the same convoy with the same `--var` set (see `plans/epaper-usage-display/tasks.md`). Repeat until every item in the convoy is closed.
+6. Shortcut: when a layer's items have passed and every remaining item depends on them, don't wait about an hour for the run's review. Integrate (steps 2–5), then force-close the run root, its open steps, and any open `do-work` item roots and their steps, one ID at a time, and relaunch. The next run's review covers what landed.
+7. Relaunch the same convoy with the same `--var` set (see `plans/epaper-usage-display/tasks.md`). Repeat until every item in the convoy is closed.
 
 ## Gate wrappers in `.gc/scripts`
 
