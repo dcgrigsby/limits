@@ -35,12 +35,18 @@ private final class FakeProvider: UsageProvider, @unchecked Sendable {
     private var script: [ProviderFetchResult]
     private(set) var calls = 0
     private let gate: AsyncStream<Void>?
+    private let returned: AsyncStream<Void>.Continuation?
 
-    init(id: String, obeysBackoff: Bool = true, script: [ProviderFetchResult], gate: AsyncStream<Void>? = nil) {
+    /// `returned`, if given, gets one element each time `fetch` is about to return.
+    init(
+        id: String, obeysBackoff: Bool = true, script: [ProviderFetchResult],
+        gate: AsyncStream<Void>? = nil, returned: AsyncStream<Void>.Continuation? = nil
+    ) {
         self.id = id
         self.obeysBackoff = obeysBackoff
         self.script = script
         self.gate = gate
+        self.returned = returned
     }
 
     var callCount: Int { lock.withLock { calls } }
@@ -51,6 +57,7 @@ private final class FakeProvider: UsageProvider, @unchecked Sendable {
             return script.count > 1 ? script.removeFirst() : script[0]
         }
         if let gate { for await _ in gate { break } }
+        returned?.yield()
         return result
     }
 }
@@ -156,19 +163,31 @@ struct CollectorTests {
     @Test("providers run concurrently, and one still running is not called again")
     func concurrentAndInFlight() async throws {
         let clock = TestClock(base)
-        let collector = Collector(store: SnapshotStore(root: collectorRoot()), now: { clock.now })
+        let store = SnapshotStore(root: collectorRoot())
+        let collector = Collector(store: store, now: { clock.now })
         let (gate, release) = AsyncStream<Void>.makeStream()
+        let (fastReturns, fastReturned) = AsyncStream<Void>.makeStream()
         let slow = FakeProvider(id: "codex", obeysBackoff: false, script: [success(10)], gate: gate)
-        let fast = FakeProvider(id: "claude", obeysBackoff: false, script: [success(90)])
+        let fast = FakeProvider(id: "claude", obeysBackoff: false, script: [success(90)], returned: fastReturned)
 
         let running = Task { await collector.collect([slow, fast], trigger: .timer) }
-        while slow.callCount == 0 || fast.callCount == 0 { await Task.yield() }
+
+        // Wait for the fast provider's first call to return, then for the
+        // collector to record it: the result is stored in the same actor step
+        // that takes "claude" out of the in-flight set. The slow one stays gated.
+        var fastReturnIterator = fastReturns.makeAsyncIterator()
+        _ = await fastReturnIterator.next()
+        while try store.snapshot(for: "claude") == nil { await Task.yield() }
+        while slow.callCount == 0 { await Task.yield() }
+        #expect(slow.callCount == 1)
+        #expect(fast.callCount == 1)
 
         // Both were called before the slow one returned.
         let overlap = await collector.collect([slow, fast], trigger: .statusLine)
         #expect(overlap.outcomes["codex"] == .inFlight)
         #expect(overlap.outcomes["claude"] == .collected)
         #expect(slow.callCount == 1)
+        #expect(fast.callCount == 2)
 
         release.yield()
         release.finish()
