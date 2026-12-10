@@ -23,6 +23,8 @@ struct PushPolicyTests {
         let state: PushState
         let hash: String
         let now: TimeInterval
+        /// When the offered frame was drawn; a fresh render is drawn `now`.
+        let drawn: TimeInterval
         let asleep: Bool
         let expected: PushDecision
         var testDescription: String { name }
@@ -31,8 +33,11 @@ struct PushPolicyTests {
     static let rows: [Row] = {
         let full = ODRefreshMode.full
         var rows: [Row] = []
-        func row(_ name: String, _ state: PushState, hash: String, now: TimeInterval, asleep: Bool = false, _ expected: PushDecision) {
-            rows.append(Row(name: name, state: state, hash: hash, now: now, asleep: asleep, expected: expected))
+        func row(
+            _ name: String, _ state: PushState, hash: String, now: TimeInterval, drawn: TimeInterval? = nil,
+            asleep: Bool = false, _ expected: PushDecision
+        ) {
+            rows.append(Row(name: name, state: state, hash: hash, now: now, drawn: drawn ?? now, asleep: asleep, expected: expected))
         }
 
         // Nothing pushed yet.
@@ -56,6 +61,12 @@ struct PushPolicyTests {
         row("unchanged content over 30 minutes after is pushed", pushedA(), hash: "A", now: 1801,
             .push(.updatedLag, refresh: full))
         row("shown time over 30 minutes in the future is pushed", pushedA(), hash: "A", now: -1801,
+            .push(.updatedLag, refresh: full))
+        row("re-offering the frame already shown does not push for lag", pushedA(), hash: "A", now: 1801, drawn: 0,
+            .skip(.unchanged))
+        row("a frame itself over 30 minutes old does not push for lag", pushedA(), hash: "A", now: 3600, drawn: 1799,
+            .skip(.unchanged))
+        row("a frame drawn exactly 30 minutes ago ends the lag and is pushed", pushedA(), hash: "A", now: 3600, drawn: 1800,
             .push(.updatedLag, refresh: full))
 
         // Wake.
@@ -123,7 +134,8 @@ struct PushPolicyTests {
     @Test("Decision table", arguments: rows)
     func decisionTable(_ row: Row) {
         let decision = Self.policy.decide(
-            contentHash: row.hash, now: Self.at(row.now), isAsleep: row.asleep, state: row.state)
+            contentHash: row.hash, updatedAt: Self.at(row.drawn), now: Self.at(row.now), isAsleep: row.asleep,
+            state: row.state)
         #expect(decision == row.expected, "\(row.name)")
     }
 
@@ -160,6 +172,40 @@ struct PushPolicyTests {
         #expect(state.lastPushedHash == "A")
     }
 
+    @Test("A push clears only the triggers pending when it was decided")
+    func pushClearsOnlyCoveredTriggers() {
+        var state = PushState()
+        let covering = state.pending
+        state.recordWake()
+        state.recordCollection(success: true)
+        state.recordPush(hash: "A", updatedAt: Self.t0, decidedAt: Self.t0, covering: covering)
+        #expect(state.wakePending)
+        #expect(state.firstCollectionPending)
+
+        // A second wake during an upload decided for the first one stays pending too.
+        let afterFirstWake = state.pending
+        state.recordWake()
+        state.recordPush(hash: "A", updatedAt: Self.at(1), decidedAt: Self.at(1), covering: afterFirstWake)
+        #expect(state.wakePending)
+        #expect(!state.firstCollectionPending)
+
+        state.recordPush(hash: "A", updatedAt: Self.at(2), decidedAt: Self.at(2), covering: state.pending)
+        #expect(!state.wakePending)
+    }
+
+    @Test("An unchanged skip spends the first-collection trigger")
+    func unchangedSpendsFirstCollection() {
+        var state = PushState()
+        state.recordPush(hash: "A", updatedAt: Self.t0, decidedAt: Self.t0)
+        state.recordCollection(success: true)
+        #expect(Self.policy.decide(contentHash: "A", updatedAt: Self.at(60), now: Self.at(60), isAsleep: false, state: state)
+            == .skip(.unchanged))
+        state.recordUnchanged()
+        #expect(!state.firstCollectionPending)
+        #expect(Self.policy.decide(contentHash: "B", updatedAt: Self.at(120), now: Self.at(120), isAsleep: false, state: state)
+            == .skip(.minimumInterval(until: Self.at(300))))
+    }
+
     @Test("Only the first successful collection is a trigger")
     func onlyFirstCollection() {
         var state = PushState()
@@ -174,7 +220,7 @@ struct PushPolicyTests {
         var state = Self.pushedA()
         state.recordFailure(decidedAt: Self.at(1), securityRefusal: true)
         state.forgetDisplay()
-        #expect(Self.policy.decide(contentHash: "A", now: Self.at(2), isAsleep: false, state: state)
+        #expect(Self.policy.decide(contentHash: "A", updatedAt: Self.at(2), now: Self.at(2), isAsleep: false, state: state)
             == .push(.contentChanged, refresh: .full))
     }
 

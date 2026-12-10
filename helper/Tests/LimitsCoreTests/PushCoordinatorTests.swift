@@ -200,6 +200,61 @@ struct PushCoordinatorTests {
         #expect(await coordinator.state.lastPushedHash == "B")
     }
 
+    @Test("Evaluating a stale frame again and again pushes it once, not on every call (review F1)")
+    func staleFrameLagPushesOnce() async throws {
+        let world = World()
+        let (coordinator, stub) = try await Self.make(world)
+        #expect(await coordinator.offer(Self.frame("A", at: world.now)) == .pushed(.contentChanged))
+
+        // Collections keep failing, so no newer frame is offered; the app keeps asking.
+        world.advance(31 * 60)
+        for _ in 0..<3 {
+            #expect(await coordinator.evaluate() == .skipped(.unchanged))
+        }
+        #expect(await stub.pushCount == 1)
+
+        // A fresh render of the same content ends the lag, once.
+        #expect(await coordinator.offer(Self.frame("A", at: world.now)) == .pushed(.updatedLag))
+        #expect(await coordinator.evaluate() == .skipped(.unchanged))
+        #expect(await stub.pushCount == 2)
+    }
+
+    @Test("A first collection the display already shows does not let a later change skip the interval (review F2)")
+    func spentFirstCollectionWaits() async throws {
+        let world = World()
+        let (coordinator, stub) = try await Self.make(world)
+        #expect(await coordinator.offer(Self.frame("A", at: world.now)) == .pushed(.contentChanged))
+
+        await coordinator.collectionFinished(success: true)
+        world.advance(60)
+        #expect(await coordinator.offer(Self.frame("A", at: world.now)) == .skipped(.unchanged))
+        #expect(await !coordinator.state.firstCollectionPending)
+
+        world.advance(60)
+        #expect(await coordinator.offer(Self.frame("B", at: world.now))
+            == .skipped(.minimumInterval(until: Self.t0.addingTimeInterval(300))))
+        #expect(await stub.pushCount == 1)
+    }
+
+    @Test("A wake during an upload stays pending after the upload succeeds (review F3)")
+    func wakeDuringUploadStaysPending() async throws {
+        let world = World()
+        let (coordinator, stub) = try await Self.make(world)
+        await stub.script([.hang])
+
+        let first = Task { await coordinator.offer(Self.frame("A", at: world.now)) }
+        while await stub.hungCount == 0 { await Task.yield() }
+        await coordinator.systemDidWake()
+        await stub.release()
+        #expect(await first.value == .pushed(.contentChanged))
+        #expect(await coordinator.state.wakePending)
+
+        world.advance(60)
+        #expect(await coordinator.offer(Self.frame("A", at: world.now)) == .pushed(.wake))
+        #expect(await !coordinator.state.wakePending)
+        #expect(await stub.pushCount == 2)
+    }
+
     @Test("Evaluating with no frame does nothing")
     func noFrame() async throws {
         let world = World()

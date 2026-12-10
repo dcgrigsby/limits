@@ -10,7 +10,8 @@ public enum PushTrigger: String, Sendable, Hashable, CaseIterable, CustomStringC
     /// What the dashboard shows changed (its content hash differs from the
     /// one on the display, or nothing has been pushed yet).
     case contentChanged
-    /// The "Updated" time on the display is more than 30 minutes behind.
+    /// The "Updated" time on the display is more than 30 minutes behind, and
+    /// the frame on offer would bring it within 30 minutes.
     case updatedLag
 
     public var description: String {
@@ -71,6 +72,8 @@ public struct PushState: Sendable, Hashable {
     public var lastFailureAt: Date?
     /// The Mac woke and no push has succeeded since.
     public var wakePending = false
+    /// Counts wakes, so a push decided before a wake does not clear it.
+    public private(set) var wakeCount = 0
     /// The first successful collection happened and no push has succeeded since.
     public var firstCollectionPending = false
     /// Whether any collection has succeeded since launch.
@@ -80,9 +83,23 @@ public struct PushState: Sendable, Hashable {
 
     public init() {}
 
+    /// The triggers pending when a decision is made. A push clears only
+    /// these, so a trigger raised while its upload runs stays pending.
+    public struct Pending: Sendable, Hashable {
+        public var wakeCount: Int
+        public var wake: Bool
+        public var firstCollection: Bool
+    }
+
+    /// The triggers pending now, to pass to `recordPush(…covering:)`.
+    public var pending: Pending {
+        Pending(wakeCount: wakeCount, wake: wakePending, firstCollection: firstCollectionPending)
+    }
+
     /// The Mac woke from sleep.
     public mutating func recordWake() {
         wakePending = true
+        wakeCount += 1
     }
 
     /// A collection finished. Only the first success since launch is a trigger.
@@ -94,12 +111,25 @@ public struct PushState: Sendable, Hashable {
 
     /// An upload decided at `decidedAt` succeeded: the display now shows
     /// `hash` with the "Updated" time `updatedAt`.
-    public mutating func recordPush(hash: String, updatedAt: Date, decidedAt: Date) {
+    ///
+    /// The push clears the triggers in `covering`, the `pending` snapshot
+    /// taken when the push was decided. A wake or first collection recorded
+    /// after that snapshot stays pending. With no snapshot, the push covers
+    /// every trigger pending now.
+    public mutating func recordPush(hash: String, updatedAt: Date, decidedAt: Date, covering: Pending? = nil) {
+        let covered = covering ?? pending
         lastPushAt = decidedAt
         lastPushedHash = hash
         shownUpdatedAt = updatedAt
         lastFailureAt = nil
-        wakePending = false
+        if covered.wake, covered.wakeCount == wakeCount { wakePending = false }
+        if covered.firstCollection { firstCollectionPending = false }
+    }
+
+    /// The policy skipped a frame as `.unchanged`: the display already shows
+    /// it. A pending first-collection trigger is spent, so a later change
+    /// waits for the minimum interval like any other.
+    public mutating func recordUnchanged() {
         firstCollectionPending = false
     }
 
@@ -134,8 +164,10 @@ public struct PushState: Sendable, Hashable {
 /// - Push right after wake and after the first successful collection, without
 ///   waiting for the 5 minutes. The first-collection push is dropped when the
 ///   display already shows that exact content.
-/// - Push when the "Updated" time on the display would be more than 30
-///   minutes behind.
+/// - Push when the "Updated" time on the display is more than 30 minutes
+///   behind, but only when the frame on offer is itself within 30 minutes of
+///   now: re-sending an equally old frame would not help, and would refresh
+///   the panel on every evaluation.
 /// - Never push while the Mac is asleep.
 /// - After a failed attempt, wait 5 minutes before the next one, whatever the
 ///   trigger. After a security refusal, stop until the block is cleared.
@@ -166,13 +198,18 @@ public struct PushPolicy: Sendable, Hashable {
 
     public static let standard = PushPolicy()
 
-    /// Decides whether a frame with `contentHash`, drawn now, goes to the display.
-    public func decide(contentHash: String, now: Date, isAsleep: Bool, state: PushState) -> PushDecision {
+    /// Decides whether a frame with `contentHash`, drawn at `updatedAt`, goes
+    /// to the display.
+    public func decide(
+        contentHash: String, updatedAt: Date, now: Date, isAsleep: Bool, state: PushState
+    ) -> PushDecision {
         if isAsleep { return .skip(.asleep) }
         if state.blocked { return .skip(.blocked) }
 
         let changed = state.lastPushedHash != contentHash
-        let lagging = state.shownUpdatedAt.map { abs(now.timeIntervalSince($0)) > maximumUpdatedLag } ?? false
+        // The lag counts only when pushing this frame would end it.
+        let shownLagging = state.shownUpdatedAt.map { isLagging($0, now: now) } ?? false
+        let lagging = shownLagging && !isLagging(updatedAt, now: now)
         // The first-collection push adds nothing when the display already shows this content.
         let firstCollection = state.firstCollectionPending && changed
 
@@ -196,6 +233,12 @@ public struct PushPolicy: Sendable, Hashable {
             return .skip(.minimumInterval(until: until))
         }
         return .push(trigger, refresh: refresh)
+    }
+
+    /// Whether an "Updated" time is more than the maximum lag from `now`,
+    /// in either direction.
+    private func isLagging(_ updatedAt: Date, now: Date) -> Bool {
+        abs(now.timeIntervalSince(updatedAt)) > maximumUpdatedLag
     }
 
     /// When the minimum interval after `last` ends, or `nil` if it already

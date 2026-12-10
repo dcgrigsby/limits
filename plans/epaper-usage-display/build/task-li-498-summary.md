@@ -123,3 +123,14 @@ The IDs map to these requirements:
 - **Stale "Updated" time on deferred pushes:** `evaluate()` pushes the latest frame as it was offered, so a deferred push shows that frame's "Updated" time, which may be up to 5 minutes old. Re-rendering before a deferred push would fix this. The lag rule then measures from that older time.
 - **Uploads are not cancelled at sleep:** an upload already running when the Mac goes to sleep is not cancelled by the coordinator.
 - **State is not persisted:** `PushState` lives only in memory. After a restart, the first frame is treated as changed and pushed.
+
+## Review fixes (build-from-convoy li-f6w2, repair step li-i10c, attempt 1)
+
+The review (`review-report-li-f6w2.md`) asked for fixes to F1, F2 and F3. F5 was fixed along the way. F4 is still carried to li-zd2.
+
+- **F1, lag pushes repeating:** `PushPolicy.decide` now takes the frame's `updatedAt`. Lag is a trigger only when the shown time is more than 30 minutes off and the offered frame is itself within 30 minutes of now, because pushing anything older would not end the lag. Re-evaluating an old frame now skips as `.unchanged` and does not cause a full refresh on every call. New decision-table rows cover the frame already shown, a frame 30:01 old, and a frame exactly 30:00 old.
+- **F2, first-collection trigger left pending:** `PushState.recordUnchanged()` spends the trigger. The coordinator calls it on every `.unchanged` skip, so a later content change waits for the 5-minute interval.
+- **F3, trigger lost during an upload:** `PushState.pending` takes a snapshot when the push is decided, and `recordPush(…covering:)` clears only the triggers in that snapshot. `wakeCount` keeps a second wake that arrives during an upload decided for the first one. Without a snapshot, `recordPush` covers everything pending, as before.
+- **F5:** `PushCoordinator.run()` now uses an exhaustive `switch` on the decision.
+
+Regression tests: three coordinator scenarios that mirror review probes A, B and C, plus two `PushState` tests. `cd helper && swift build && swift test` passed with 204 tests in 35 suites.

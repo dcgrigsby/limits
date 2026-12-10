@@ -133,18 +133,29 @@ public actor PushCoordinator {
         guard let frame = latestFrame else { return .noFrame }
 
         let decidedAt = now()
-        let decision = policy.decide(contentHash: frame.contentHash, now: decidedAt, isAsleep: isAsleep(), state: state)
-        guard case .push(let trigger, let refresh) = decision else {
-            if case .skip(let reason) = decision { return .skipped(reason) }
-            return .noFrame
+        let decision = policy.decide(
+            contentHash: frame.contentHash, updatedAt: frame.updatedAt, now: decidedAt,
+            isAsleep: isAsleep(), state: state)
+        let trigger: PushTrigger
+        let refresh: ODRefreshMode
+        switch decision {
+        case .skip(let reason):
+            if reason == .unchanged { state.recordUnchanged() }
+            return .skipped(reason)
+        case .push(let pushTrigger, let pushRefresh):
+            trigger = pushTrigger
+            refresh = pushRefresh
         }
 
+        // A wake or first collection recorded while the upload runs stays pending.
+        let covering = state.pending
         // One upload at a time: other calls see `.busy` until this one ends.
         isUploading = true
         defer { isUploading = false }
         do {
             _ = try await uploader.push(frame.bitmap, refresh: refresh, allowCompression: allowCompression)
-            state.recordPush(hash: frame.contentHash, updatedAt: frame.updatedAt, decidedAt: decidedAt)
+            state.recordPush(
+                hash: frame.contentHash, updatedAt: frame.updatedAt, decidedAt: decidedAt, covering: covering)
             return .pushed(trigger)
         } catch {
             state.recordFailure(decidedAt: decidedAt, securityRefusal: error.isSecurityRefusal)
