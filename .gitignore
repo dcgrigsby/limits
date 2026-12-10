@@ -19,6 +19,7 @@ worktrees/
 .build/
 .swiftpm/
 /helper/Packages/
+/helper/build/
 xcuserdata/
 DerivedData/
 .netrc

@@ -29,7 +29,7 @@ let package = Package(
         // The CoreBluetooth OpenDisplay transport and the device registry.
         .target(name: "LimitsBLE", dependencies: ["LimitsCore"]),
 
-        // The SwiftUI menu-bar app, which scripts/build-app.sh will wrap into Limits.app.
+        // The SwiftUI menu-bar app, which scripts/build-app.sh wraps into Limits.app.
         .executableTarget(name: "LimitsApp", dependencies: ["LimitsCore", "LimitsBLE"]),
 
         // The Claude Code statusLine tee.
