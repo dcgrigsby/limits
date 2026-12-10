@@ -10,6 +10,7 @@
 !.beads/identity.toml
 .claude/skills/
 
-# Gas City rig runtime (gate scripts, worker worktrees)
-.gc/
+# Gas City rig runtime (worker worktrees); .gc/scripts is tracked so worktrees get the gate wrappers
+.gc/*
+!.gc/scripts/
 worktrees/

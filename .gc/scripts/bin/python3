@@ -1,0 +1,3 @@
+#!/bin/sh
+# python3 with PyYAML for Gas City gate scripts, via uv (no global installs).
+exec uv run --quiet --no-project --with pyyaml python "$@"
