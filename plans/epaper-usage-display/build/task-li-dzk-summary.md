@@ -2,7 +2,7 @@
 schema: gc.build.implementation-summary.v1
 title: "li-dzk: Swift package skeleton, licence, CI"
 workflow:
-  id: li-teb
+  id: li-smtn
   formula: do-work
 methodology:
   pack: gascity
@@ -13,10 +13,12 @@ producer:
   attempt: 1
 status: approved
 source_anchor: li-dzk
-step_bead: li-xr3
+step_bead: li-384b
+prior_step_beads: [li-xr3]
 worktree: /Users/dan/limits/worktrees/li-dzk
 base_revision: 0835c87c51286a114e2e6182d3b57f13e74f9874
 created_at: "2026-12-09T20:58:00Z"
+updated_at: "2026-12-10T00:35:00Z"
 trace:
   upstream:
     - path: beads/li-dzk
@@ -147,6 +149,13 @@ Added:
 ## Verification
 
 All commands ran inside the worktree; `pwd -P` was `/Users/dan/limits/worktrees/li-dzk` before each one.
+
+**Re-run for workflow li-smtn (step li-384b, 2026-12-10).** The first workflow (li-teb) produced commit `af9467f`, but its implement gate failed because the rig had no `.gc/scripts/` at the time, so the source anchor stayed open. The rig now has the gate script. This run made no source changes; it re-verified `af9467f` and updated only this summary's workflow ids.
+
+- First verification command: `cd helper && swift build && swift test`. **Result: pass.** "Build complete!", then "✔ Test run with 3 tests in 2 suites passed".
+- Final proof command: `rm -rf helper/.build && (cd helper && swift build && swift test); echo "final proof exit=$?"`. **Result: pass**, `final proof exit=0` (details under the final proof below, re-run on 2026-12-10).
+
+The record of the original (li-teb) run follows.
 
 **First verification command:** `cd helper && swift build && swift test`
 
