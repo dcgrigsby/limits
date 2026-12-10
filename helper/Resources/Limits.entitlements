@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Entitlements for Limits.app and its embedded limits-statusline, signed with
+  the hardened runtime (the codesign runtime option) by scripts/build-app.sh.
+
+  Limits is not sandboxed. Under the hardened runtime it needs no exception:
+  no JIT, no unsigned executable memory, no DYLD variables and no library
+  validation opt-out. It runs `codex app-server` as a child process, which
+  the hardened runtime allows.
+
+  com.apple.security.device.bluetooth only takes effect inside the App
+  Sandbox; it is listed so a future sandboxed build keeps Bluetooth. Outside
+  the sandbox, Bluetooth access is governed by TCC and the Info.plist's
+  NSBluetoothAlwaysUsageDescription.
+
+  Do not add com.apple.security.get-task-allow: notarization rejects it.
+-->
+<plist version="1.0">
+<dict>
+	<key>com.apple.security.device.bluetooth</key>
+	<true/>
+</dict>
+</plist>
