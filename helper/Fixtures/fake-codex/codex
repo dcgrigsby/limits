@@ -1,0 +1,63 @@
+#!/bin/sh
+# A fake `codex` for CodexAppServerProviderTests. It speaks just enough of the
+# `codex app-server` protocol (newline-delimited JSON-RPC on stdio) and answers
+# account/rateLimits/read from helper/Fixtures/codex-app-server.sanitized.json,
+# with a recognisable accountId so tests can prove it is never stored.
+#
+#   FAKE_CODEX_MODE     ok (default), noise, init_error, rpc_error, empty,
+#                       exit, hang, stall_read
+#   FAKE_CODEX_LOG      file that receives every request line, in order
+#   FAKE_CODEX_FIXTURE  the read result to send (default: the sanitized fixture)
+
+[ "$1" = "app-server" ] || { echo "usage: codex app-server" >&2; exit 2; }
+
+mode="${FAKE_CODEX_MODE:-ok}"
+log="${FAKE_CODEX_LOG:-/dev/null}"
+fixture="${FAKE_CODEX_FIXTURE:-$(dirname "$0")/../codex-app-server.sanitized.json}"
+
+case "$mode" in
+  exit) exit 3 ;;
+  hang) exec sleep 60 ;;
+esac
+
+initialized=no
+while IFS= read -r line; do
+  printf '%s\n' "$line" >> "$log"
+  case "$line" in
+    *'"method":"initialize"'*)
+      if [ "$mode" = init_error ]; then
+        printf '%s\n' '{"id":1,"error":{"code":-32600,"message":"not signed in"}}'
+        continue
+      fi
+      if [ "$mode" = noise ]; then
+        printf '%s\n' 'codex app-server starting (not JSON)'
+        printf '%s\n' '{"method":"codex/event","params":{"msg":"hello"}}'
+        printf '%s\n' '{"id":7,"result":{}}'
+      fi
+      printf '%s\n' '{"id":1,"result":{"userAgent":"fake-codex/0.0"}}'
+      ;;
+    *'"method":"initialized"'*)
+      initialized=yes
+      ;;
+    *'"method":"account/rateLimits/read"'*)
+      if [ "$initialized" != yes ]; then
+        printf '%s\n' '{"id":2,"error":{"code":-32002,"message":"not initialized"}}'
+        continue
+      fi
+      case "$mode" in
+        stall_read) ;;
+        rpc_error) printf '%s\n' '{"id":2,"error":{"code":-32603,"message":"failed to fetch rate limits"}}' ;;
+        empty) printf '%s\n' '{"id":2,"result":{"rateLimits":null,"rateLimitsByLimitId":null,"accountId":"acct-FAKE-SECRET-0001"}}' ;;
+        *)
+          if [ "$mode" = noise ]; then
+            # A server-to-client request that reuses id 2 must not be taken as the reply.
+            printf '%s\n' '{"id":2,"method":"account/chatgptAuthTokens/refresh","params":{}}'
+          fi
+          printf '{"id":2,"result":'
+          tr -d '\n' < "$fixture" | sed 's/"accountId": *"[^"]*"/"accountId": "acct-FAKE-SECRET-0001"/'
+          printf '}\n'
+          ;;
+      esac
+      ;;
+  esac
+done
