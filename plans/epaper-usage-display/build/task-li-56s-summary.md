@@ -2,7 +2,7 @@
 schema: gc.build.implementation-summary.v1
 title: "li-56s: Python spike project and golden vectors"
 workflow:
-  id: li-5p5
+  id: li-p8ku
   formula: do-work
 methodology:
   pack: gascity
@@ -13,19 +13,20 @@ producer:
   attempt: 1
 status: approved
 source_anchor: li-56s
-step_bead: li-dka
+step_bead: li-ky6r
 worktree: /Users/dan/limits/worktrees/li-56s
-base_revision: 0835c87c51286a114e2e6182d3b57f13e74f9874
+base_revision: 192caeb21f67071b1ca2c3f0ec0e5de7368e6b42
 created_at: "2026-12-09T22:10:33Z"
+updated_at: "2026-12-10T03:05:00Z"
 trace:
   upstream:
     - path: beads/li-56s
       hash: "bead:li-56s"
       ids: [REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006, REQ-007, REQ-008, REQ-009, REQ-010, REQ-011, REQ-012]
     - path: plans/epaper-usage-display/tasks.md
-      hash: "git:0835c87c51286a114e2e6182d3b57f13e74f9874"
+      hash: "git:192caeb21f67071b1ca2c3f0ec0e5de7368e6b42"
     - path: plans/epaper-usage-display/implementation-plan.md
-      hash: "git:0835c87c51286a114e2e6182d3b57f13e74f9874"
+      hash: "git:192caeb21f67071b1ca2c3f0ec0e5de7368e6b42"
     - path: helper/Fixtures/opendisplay/README.md
       hash: "sha256:cc188d3f78349127d83c2f3c926333970e7b0a7ee5770ec20229d5d5796994b7"
     - path: helper/Fixtures/opendisplay/config/crowpanel-42.json
@@ -132,7 +133,7 @@ This step created `spike/` as a uv project (Python 3.13, py-opendisplay pinned t
 - **`odspike.py`:** code the scripts share.
 - **`helper/Fixtures/opendisplay/README.md`:** describes every vector file and format for the Swift tests.
 
-Every vector is checked against code written from the protocol text before it is written, and a regeneration from nothing reproduces the committed bytes exactly. Everything is in one commit on the detached worktree at `/Users/dan/limits/worktrees/li-56s`, based on `0835c87`.
+Every vector is checked against code written from the protocol text before it is written, and a regeneration from nothing reproduces the committed bytes exactly. The source was first committed as `60b3f64` on `0835c87` (step li-dka, root li-5p5). For this run (root li-p8ku, step li-ky6r), prepare-worktree li-zixx replayed it unchanged as `0324d21` on rig master `192caeb` in the detached worktree `/Users/dan/limits/worktrees/li-56s`. This step re-verified it without changing the source; the only edit is this summary.
 
 ## Intended Behavior
 
@@ -228,6 +229,18 @@ All files are new; nothing existing was modified.
 
 ## Verification
 
+### Re-verification for root li-p8ku (step li-ky6r, 2026-12-10)
+
+The worktree HEAD was `0324d21` on `192caeb`, the tree was clean, and `pwd -P` was `/Users/dan/limits/worktrees/li-56s`.
+
+- **First verification command:** `cd spike && uv run python gen_golden_vectors.py && git diff --exit-code ../helper/Fixtures/opendisplay`. **Result: pass, exit 0** ("0 written, 21 unchanged").
+- `uv run python push_test_image.py --help`: exit 0.
+- `uv run python check_push_offline.py`: exit 0, with every check PASS.
+- Every summary `sha256:` upstream hash matches the file in the worktree (0 mismatches).
+- **Final proof command:** `cd spike && rm -rf ../helper/Fixtures/opendisplay && uv run python gen_golden_vectors.py && git diff --exit-code -- ../helper/Fixtures/opendisplay ':!../helper/Fixtures/opendisplay/README.md'; echo "final proof exit=$?"`. **Result: pass.** "21 written, 0 unchanged", and `git diff` exits 0 for all 21 generated files. The hand-written README, which the generator never writes, was restored with `git checkout`. After that, `git diff --exit-code HEAD -- helper/Fixtures/opendisplay` exits 0 and `git status --porcelain` is empty.
+
+### Original run (step li-dka, base 0835c87)
+
 All commands ran inside the worktree. `pwd -P` was checked to be `/Users/dan/limits/worktrees/li-56s` or its `spike/` subdirectory before each command.
 
 **First verification command:** `cd spike && uv run python gen_golden_vectors.py && git diff --exit-code ../helper/Fixtures/opendisplay`
@@ -273,5 +286,5 @@ All commands ran inside the worktree. `pwd -P` was checked to be `/Users/dan/lim
 - **The protocol source is the firmware header, not the website.** The plan cites opendisplay.org (revision 2.9); conflicts were settled against `opendisplay_protocol.h` at Firmware_Unified `72568c5`, which the manifest records.
 - **The generator depends on a private function.** `odspike.walk_packets` uses py-opendisplay's private `_get_packet_size`. That is safe while `uv.lock` pins 8.13.1, but relocking to a new py-opendisplay may break it or change the vectors; regenerate and review the diff after any relock.
 - **The generator owns four directories.** It deletes stray files in `images/`, `frames/`, `uploads/` and `config/`. Hand-made or captured files must go in `captured/`; the READMEs say so.
-- **The base lacks li-dzk** (core-skeleton, commit `af9467f`, still open). There is no root `.gitignore` or `helper/Package.swift` here; `spike/.gitignore` covers `.venv/`. The paths do not overlap, and af9467f's root `.gitignore` keeps `helper/Fixtures/**/*.bin` tracked, which matches.
+- **The base lacks li-dzk.** li-dzk (core-skeleton) is now closed (pass, impl commit `0c991a3`), but that commit is not on rig master `192caeb`, so this worktree has no root `.gitignore` covering `.venv/` and no `helper/Package.swift`. `spike/.gitignore` covers `.venv/`. The paths do not overlap, and li-dzk's root `.gitignore` keeps `helper/Fixtures/**/*.bin` tracked, which matches. This item's verification is Python-only, so it does not need li-dzk. Integrating both into master is the human's call.
 - **Runs are slow on a loaded machine.** A generator run took 30 to 220 s of wall-clock time on this host but only about 1 s of CPU. Most of it was I/O wait while importing the venv, with other agents running; it is not a hang (checked with timing and an atexit probe).
