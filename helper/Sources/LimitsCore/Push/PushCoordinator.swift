@@ -113,6 +113,17 @@ public actor PushCoordinator {
         state.forgetDisplay()
     }
 
+    /// Records a frame that was uploaded outside the coordinator, such as the
+    /// first push while pairing, so the policy does not push it again at once.
+    /// The frame was drawn from collected data, so the next collection is
+    /// not a first-collection trigger either.
+    public func adoptPush(_ frame: PushFrame, at pushedAt: Date) {
+        latestFrame = frame
+        state.hasCollected = true
+        state.recordPush(hash: frame.contentHash, updatedAt: frame.updatedAt, decidedAt: pushedAt)
+        lastOutcome = .pushed(.contentChanged)
+    }
+
     /// Keeps `frame` as the latest and pushes it if the policy says so.
     @discardableResult
     public func offer(_ frame: PushFrame) async -> PushOutcome {

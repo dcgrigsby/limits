@@ -5,6 +5,7 @@ import SwiftUI
 /// by default) and the login item.
 struct SettingsView: View {
     let model: AppModel
+    let delegate: AppDelegate
 
     var body: some View {
         Form {
@@ -60,6 +61,29 @@ struct SettingsView: View {
                 Text("Both are off by default. This build saves the choice; the collectors arrive in a later update.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+            }
+
+            Section("Display") {
+                if let device = model.settings.pairedDevice {
+                    HStack {
+                        VStack(alignment: .leading) {
+                            Text(device.name)
+                            if let config = device.displayConfig {
+                                Text("\(config.pixelWidth)×\(config.pixelHeight), rotated \(config.rotation)°")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                        Spacer()
+                        Button("Forget") { model.forgetDisplay() }
+                    }
+                } else {
+                    Text("No display paired.")
+                        .foregroundStyle(.secondary)
+                }
+                Button(model.settings.pairedDevice == nil ? "Pair a Display…" : "Pair Another Display…") {
+                    delegate.onboarding.show(at: .bluetooth)
+                }
             }
 
             Section("General") {

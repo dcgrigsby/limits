@@ -15,20 +15,26 @@ public struct LimitsSettings: Sendable, Hashable, Codable {
     public var optIns: OptIns
     /// The paired e-paper display, when there is one.
     public var pairedDevice: PairedDevice?
+    /// Whether the user has finished (or dismissed) first-run onboarding.
+    /// A file without the key shows onboarding again.
+    public var onboardingCompleted: Bool
 
     public init(
         schemaVersion: Int = LimitsSettings.currentSchemaVersion,
         providers: [ProviderSetting] = LimitsSettings.defaultProviders,
         optIns: OptIns = OptIns(),
-        pairedDevice: PairedDevice? = nil
+        pairedDevice: PairedDevice? = nil,
+        onboardingCompleted: Bool = false
     ) {
         self.schemaVersion = schemaVersion
         self.providers = providers
         self.optIns = optIns
         self.pairedDevice = pairedDevice
+        self.onboardingCompleted = onboardingCompleted
     }
 
-    /// The defaults: Claude then Codex, both shown, no opt-ins, no device.
+    /// The defaults: Claude then Codex, both shown, no opt-ins, no device,
+    /// onboarding not done.
     public static let defaults = LimitsSettings()
 
     /// The v1 providers, both enabled.
@@ -50,6 +56,7 @@ public struct LimitsSettings: Sendable, Hashable, Codable {
         providers = try container.decodeIfPresent([ProviderSetting].self, forKey: .providers) ?? Self.defaultProviders
         optIns = try container.decodeIfPresent(OptIns.self, forKey: .optIns) ?? OptIns()
         pairedDevice = try container.decodeIfPresent(PairedDevice.self, forKey: .pairedDevice)
+        onboardingCompleted = try container.decodeIfPresent(Bool.self, forKey: .onboardingCompleted) ?? false
     }
 }
 

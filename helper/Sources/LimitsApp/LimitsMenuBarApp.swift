@@ -8,10 +8,14 @@ import SwiftUI
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let model = AppModel()
+    lazy var onboarding = OnboardingWindowController(app: model)
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
         model.start()
+        if model.needsOnboarding {
+            onboarding.show()
+        }
     }
 }
 
@@ -21,13 +25,13 @@ struct LimitsMenuBarApp: App {
 
     var body: some Scene {
         MenuBarExtra {
-            StatusMenu(model: delegate.model)
+            StatusMenu(model: delegate.model, delegate: delegate)
         } label: {
             Image(systemName: "gauge.with.dots.needle.33percent")
                 .accessibilityLabel("Limits")
         }
         Settings {
-            SettingsView(model: delegate.model)
+            SettingsView(model: delegate.model, delegate: delegate)
         }
     }
 }
@@ -35,6 +39,7 @@ struct LimitsMenuBarApp: App {
 /// The status menu: each provider's state, the display, and the actions.
 struct StatusMenu: View {
     let model: AppModel
+    let delegate: AppDelegate
     @Environment(\.openSettings) private var openSettings
 
     var body: some View {
@@ -66,8 +71,14 @@ struct StatusMenu: View {
             openSettings()
         }
         .keyboardShortcut(",")
+        Button(model.settings.pairedDevice == nil ? "Set Up Limits…" : "Pair a Display…") {
+            delegate.onboarding.show(at: model.settings.pairedDevice == nil ? .providers : .bluetooth)
+        }
         Divider()
         Text("Limits \(LimitsInfo.version)")
+        Button("Uninstall Limits…") {
+            UninstallFlow.run(model: model)
+        }
         Button("Quit Limits") {
             NSApplication.shared.terminate(nil)
         }
