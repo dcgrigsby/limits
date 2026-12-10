@@ -9,3 +9,7 @@
 .beads/*
 !.beads/identity.toml
 .claude/skills/
+
+# Gas City rig runtime (gate scripts, worker worktrees)
+.gc/
+worktrees/
