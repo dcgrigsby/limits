@@ -87,7 +87,9 @@ public struct ProviderStatus: Sendable, Hashable, Identifiable {
             return "Not collected yet"
         case .stale(.old):
             guard let fetchedAt = snapshot?.fetchedAt else { return "Data time unknown" }
-            if id == "claude" { return "Last Claude Code reply at \(lastSeen(fetchedAt, now: now, clock: clock))" }
+            if id == "claude", snapshot?.source != ClaudeOAuthUsageProvider.source {
+                return "Last Claude Code reply at \(lastSeen(fetchedAt, now: now, clock: clock))"
+            }
             return "Data from \(lastSeen(fetchedAt, now: now, clock: clock))"
         }
     }
@@ -102,6 +104,14 @@ public struct ProviderStatus: Sendable, Hashable, Identifiable {
                 : "No Claude data yet: use Claude Code once"
         case ("claude", "no_windows"): return "No Claude data yet: use Claude Code once"
         case ("claude", "invalid_cache"): return "Claude status-line data is unreadable"
+        case ("claude", "oauth_no_token"): return "Claude Code sign-in not found in the Keychain"
+        case ("claude", "oauth_keychain_denied"): return "Keychain access to Claude Code's sign-in was denied"
+        case ("claude", "oauth_keychain_error"): return "Could not read the Keychain"
+        case ("claude", "oauth_token_expired"), ("claude", "oauth_unauthorized"):
+            return "Claude Code sign-in expired: open Claude Code"
+        case ("claude", "http_error"), ("claude", "invalid_response"):
+            return "Claude usage endpoint failed"
+        case ("claude", "network_error"): return "Cannot reach Anthropic"
         case ("codex", "codex_not_found"): return "Codex CLI not found"
         case ("codex", "rpc_error"), ("codex", "no_windows"): return "Codex not signed in"
         case ("codex", "timeout"): return "Codex did not answer in time"
