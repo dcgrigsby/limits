@@ -2,7 +2,7 @@
 schema: gc.build.implementation-summary.v1
 title: "li-dzk: Swift package skeleton, licence, CI"
 workflow:
-  id: li-smtn
+  id: li-w5q3
   formula: do-work
 methodology:
   pack: gascity
@@ -13,23 +13,23 @@ producer:
   attempt: 1
 status: approved
 source_anchor: li-dzk
-step_bead: li-384b
-prior_step_beads: [li-xr3]
+step_bead: li-540k
+prior_step_beads: [li-xr3, li-384b]
 worktree: /Users/dan/limits/worktrees/li-dzk
-base_revision: 0835c87c51286a114e2e6182d3b57f13e74f9874
+base_revision: e9a0ca55405d16ee36033c4f28748af1cafa6b9e
 created_at: "2026-12-09T20:58:00Z"
-updated_at: "2026-12-10T00:35:00Z"
+updated_at: "2026-12-10T01:45:00Z"
 trace:
   upstream:
     - path: beads/li-dzk
       hash: "bead:li-dzk"
       ids: [REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006, REQ-007, REQ-008, REQ-009]
     - path: plans/epaper-usage-display/tasks.md
-      hash: "git:0835c87c51286a114e2e6182d3b57f13e74f9874"
+      hash: "git:e9a0ca55405d16ee36033c4f28748af1cafa6b9e"
     - path: plans/epaper-usage-display/implementation-plan.md
-      hash: "git:0835c87c51286a114e2e6182d3b57f13e74f9874"
+      hash: "git:e9a0ca55405d16ee36033c4f28748af1cafa6b9e"
     - path: .gitignore
-      hash: "sha256:aebf24e5e3c020551894c2d2cbf2521f424715b3cd55bf5e4f96a100ac7fe573"
+      hash: "sha256:2e0da6175e0649ad218ec64fbb8f7d21443573499f57ee6b8b804cc98f7acc5e"
     - path: .github/workflows/ci.yml
       hash: "sha256:f7ab1373a3be0aece100ea29267d3cfd5b5c549d340323e2ee3ad645ee26bd14"
     - path: LICENSE
@@ -85,7 +85,7 @@ trace:
 
 ## Summary
 
-This step created `helper/` as a SwiftPM package, plus the repository's licence, notice, README stub, `.gitignore` additions and CI workflow. The package has every target the bead names. With Swift 6.4.2 (Xcode 27.2), `swift build` and `swift test` pass in `helper/`: a placeholder test and two zlib tests. One of the zlib tests calls `deflateInit2` through CZlib with windowBits 9 and inflates the result again. Everything is in one commit on the detached worktree at `/Users/dan/limits/worktrees/li-dzk`, based on `0835c87`.
+This step created `helper/` as a SwiftPM package, plus the repository's licence, notice, README stub, `.gitignore` additions and CI workflow. The package has every target the bead names. With Swift 6.4.2 (Xcode 27.2), `swift build` and `swift test` pass in `helper/`: a placeholder test and two zlib tests. One of the zlib tests calls `deflateInit2` through CZlib with windowBits 9 and inflates the result again. The source changes are in commit `5348585` on the detached worktree at `/Users/dan/limits/worktrees/li-dzk`, now based on `e9a0ca5` (which tracks the `.gc/scripts` gate wrappers so worktrees can run the gate).
 
 ## Intended Behavior
 
@@ -150,6 +150,11 @@ Added:
 
 All commands ran inside the worktree; `pwd -P` was `/Users/dan/limits/worktrees/li-dzk` before each one.
 
+**Re-run for workflow li-w5q3 (step li-540k, attempt 1, 2026-12-10 01:40Z).** The li-smtn run's implement gate was quarantined because the gate path resolved against this worktree, which had no `.gc/`. The rig now tracks `.gc/scripts` (base `e9a0ca5`), and prepare-worktree li-98pe passed with this worktree. This run made no source changes. It re-verified `5348585` on the new base and updated this summary's workflow ids, base revision and the `.gitignore` hash (the new base adds the `.gc/*` / `!.gc/scripts/` / `worktrees/` entries).
+
+- First verification command: `cd helper && swift build && swift test`. **Result: pass.** "Build complete! (2.28 sec)", then "✔ Test run with 3 tests in 2 suites passed after 0.005 seconds".
+- Final proof command: `rm -rf helper/.build && (cd helper && swift build && swift test); echo "final proof exit=$?"`. **Result: pass**, `final proof exit=0`, 0 warnings in the build log, "Build complete!" twice, "✔ Test run with 3 tests in 2 suites passed after 0.004 seconds".
+
 **Re-run for workflow li-smtn (step li-384b, 2026-12-10).** The first workflow (li-teb) produced commit `af9467f`, but its implement gate failed because the rig had no `.gc/scripts/` at the time, so the source anchor stayed open. The rig now has the gate script. This run made no source changes; it re-verified `af9467f` and updated only this summary's workflow ids.
 
 - First verification command: `cd helper && swift build && swift test`. **Result: pass.** "Build complete!", then "✔ Test run with 3 tests in 2 suites passed".
@@ -197,4 +202,4 @@ The record of the original (li-teb) run follows.
 - **Bin paths differ by build system.** The local toolchain builds with swiftbuild, which puts products in `.build/out/Products/Debug`, not `.build/debug`. Scripts such as `scripts/build-app.sh` should get the path from `swift build --show-bin-path` instead of hard-coding it.
 - **NOTICE describes ports that haven't happened yet.** It describes the touchbar-layers ports that the later core beads perform. Update it if the ported set changes.
 - **The LICENSE copyright holder came from git.** It is the git `user.name` (Dan Grigsby). Change it if the project should name a different holder, such as "the Limits contributors".
-- **Not in this bead's scope:** `.gc/` and `worktrees/` in the launcher checkout are still not git-ignored. The prepare-worktree step reported this too.
+- **Resolved since the first run:** `.gc/` (except `.gc/scripts/`) and `worktrees/` are now git-ignored by the base commit `e9a0ca5`, outside this bead's commit.
