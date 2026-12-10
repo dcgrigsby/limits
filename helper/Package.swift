@@ -39,5 +39,9 @@ let package = Package(
         .executableTarget(name: "limits-cli", dependencies: ["LimitsCore", "LimitsBLE"]),
 
         .testTarget(name: "LimitsCoreTests", dependencies: ["LimitsCore", "CZlib"]),
+
+        // Advertisement parsing, device matching, the registry and write sizing:
+        // everything in LimitsBLE that needs no radio. `swift test --filter BLE`.
+        .testTarget(name: "LimitsBLETests", dependencies: ["LimitsBLE", "LimitsCore"]),
     ]
 )

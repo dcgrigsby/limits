@@ -40,3 +40,13 @@ public enum ODTransportError: Error, Hashable, Sendable {
     /// Anything else the stack reported.
     case failed(String)
 }
+
+extension ODTransportError: CustomStringConvertible {
+    /// The transport's own words, so `ODUploadError` messages read as sentences.
+    public var description: String {
+        switch self {
+        case .disconnected: "the link dropped"
+        case .connectFailed(let detail), .failed(let detail): detail
+        }
+    }
+}
