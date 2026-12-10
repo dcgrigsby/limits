@@ -10,15 +10,15 @@ methodology:
 producer:
   formula: do-work
   stage: implement
-  attempt: 1
+  attempt: 2
 status: approved
 source_anchor: li-dzk
-step_bead: li-540k
-prior_step_beads: [li-xr3, li-384b]
+step_bead: li-ntbj
+prior_step_beads: [li-xr3, li-384b, li-540k]
 worktree: /Users/dan/limits/worktrees/li-dzk
 base_revision: e9a0ca55405d16ee36033c4f28748af1cafa6b9e
 created_at: "2026-12-09T20:58:00Z"
-updated_at: "2026-12-10T01:45:00Z"
+updated_at: "2026-12-10T01:55:00Z"
 trace:
   upstream:
     - path: beads/li-dzk
@@ -150,6 +150,8 @@ Added:
 
 All commands ran inside the worktree; `pwd -P` was `/Users/dan/limits/worktrees/li-dzk` before each one.
 
+**Workflow li-w5q3, attempt 2 (step li-ntbj, 2026-12-10 01:55Z).** The attempt 1 gate failed with "gate wrapper: gascity pack scripts not found under ~/.gc/cache/repos". That is not a validation error in this summary: the dispatcher runs exec gates without `HOME`, so `.gc/scripts/pack-dir.sh` cannot find the pack. Running `env -i PATH=... GC_BEAD_ID=li-540k bash .gc/scripts/checks/build-artifact-valid.sh` reproduces the error, and adding `HOME` makes it exit 0. This attempt changed no source; it updated only this summary's attempt and step ids and the risk below. The human has been sent the diagnosis and a tested fix.
+
 **Re-run for workflow li-w5q3 (step li-540k, attempt 1, 2026-12-10 01:40Z).** The li-smtn run's implement gate was quarantined because the gate path resolved against this worktree, which had no `.gc/`. The rig now tracks `.gc/scripts` (base `e9a0ca5`), and prepare-worktree li-98pe passed with this worktree. This run made no source changes. It re-verified `5348585` on the new base and updated this summary's workflow ids, base revision and the `.gitignore` hash (the new base adds the `.gc/*` / `!.gc/scripts/` / `worktrees/` entries).
 
 - First verification command: `cd helper && swift build && swift test`. **Result: pass.** "Build complete! (2.28 sec)", then "✔ Test run with 3 tests in 2 suites passed after 0.005 seconds".
@@ -202,4 +204,5 @@ The record of the original (li-teb) run follows.
 - **Bin paths differ by build system.** The local toolchain builds with swiftbuild, which puts products in `.build/out/Products/Debug`, not `.build/debug`. Scripts such as `scripts/build-app.sh` should get the path from `swift build --show-bin-path` instead of hard-coding it.
 - **NOTICE describes ports that haven't happened yet.** It describes the touchbar-layers ports that the later core beads perform. Update it if the ported set changes.
 - **The LICENSE copyright holder came from git.** It is the git `user.name` (Dan Grigsby). Change it if the project should name a different holder, such as "the Limits contributors".
+- **The gate environment may fail this step again.** Until `.gc/scripts/pack-dir.sh` falls back when `HOME` is unset (for example to `GC_HOME`, or the home directory from `~$(id -un)`), the dispatcher's gate fails before validating anything. The gate runs from this worktree's copy at base `e9a0ca5`, so the fix must reach the worktree. That is rig infrastructure, outside li-dzk's boundary, so this step did not change it.
 - **Resolved since the first run:** `.gc/` (except `.gc/scripts/`) and `worktrees/` are now git-ignored by the base commit `e9a0ca5`, outside this bead's commit.
