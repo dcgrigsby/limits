@@ -47,7 +47,7 @@ A status line set in a project's own `.claude/settings.json` overrides the user-
 
 Click **Allow Bluetooth**, then **OK** in the macOS prompt. If you clicked **Don't Allow** earlier, click **Open System Settings**, turn Limits on under Privacy & Security > Bluetooth, and click **Check Again**.
 
-No display yet? Click **Skip Display Setup**. You can pair one later with **Pair a Display…** in the menu.
+No display yet? Click **Skip Display Setup**. You can pair one later with **Set Up Limits…** in the menu, or **Pair a Display…** in Settings.
 
 ## 5. Pair your display
 
