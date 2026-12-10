@@ -2,7 +2,7 @@
 schema: gc.build.implementation-summary.v1
 title: "li-dzk: Swift package skeleton, licence, CI"
 workflow:
-  id: li-w5q3
+  id: li-kquy
   formula: do-work
 methodology:
   pack: gascity
@@ -10,24 +10,24 @@ methodology:
 producer:
   formula: do-work
   stage: implement
-  attempt: 3
+  attempt: 1
 status: approved
 source_anchor: li-dzk
-step_bead: li-kvzk
-prior_step_beads: [li-xr3, li-384b, li-540k, li-ntbj]
+step_bead: li-yy09
+prior_step_beads: [li-xr3, li-384b, li-540k, li-ntbj, li-kvzk]
 worktree: /Users/dan/limits/worktrees/li-dzk
-base_revision: e9a0ca55405d16ee36033c4f28748af1cafa6b9e
+base_revision: 0e1a5fb66191b590e18fb6a3765d45aa973b7b24
 created_at: "2026-12-09T20:58:00Z"
-updated_at: "2026-12-10T01:42:00Z"
+updated_at: "2026-12-10T02:50:00Z"
 trace:
   upstream:
     - path: beads/li-dzk
       hash: "bead:li-dzk"
       ids: [REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006, REQ-007, REQ-008, REQ-009]
     - path: plans/epaper-usage-display/tasks.md
-      hash: "git:e9a0ca55405d16ee36033c4f28748af1cafa6b9e"
+      hash: "git:0e1a5fb66191b590e18fb6a3765d45aa973b7b24"
     - path: plans/epaper-usage-display/implementation-plan.md
-      hash: "git:e9a0ca55405d16ee36033c4f28748af1cafa6b9e"
+      hash: "git:0e1a5fb66191b590e18fb6a3765d45aa973b7b24"
     - path: .gitignore
       hash: "sha256:2e0da6175e0649ad218ec64fbb8f7d21443573499f57ee6b8b804cc98f7acc5e"
     - path: .github/workflows/ci.yml
@@ -85,7 +85,7 @@ trace:
 
 ## Summary
 
-This step created `helper/` as a SwiftPM package, plus the repository's licence, notice, README stub, `.gitignore` additions and CI workflow. The package has every target the bead names. With Swift 6.4.2 (Xcode 27.2), `swift build` and `swift test` pass in `helper/`: a placeholder test and two zlib tests. One of the zlib tests calls `deflateInit2` through CZlib with windowBits 9 and inflates the result again. The source changes are in commit `5348585` on the detached worktree at `/Users/dan/limits/worktrees/li-dzk`, now based on `e9a0ca5` (which tracks the `.gc/scripts` gate wrappers so worktrees can run the gate).
+This step created `helper/` as a SwiftPM package, plus the repository's licence, notice, README stub, `.gitignore` additions and CI workflow. The package has every target the bead names. With Swift 6.4.2 (Xcode 27.2), `swift build` and `swift test` pass in `helper/`: a placeholder test and two zlib tests. One of the zlib tests calls `deflateInit2` through CZlib with windowBits 9 and inflates the result again. The source changes are in commit `e3c9de2` on the detached worktree at `/Users/dan/limits/worktrees/li-dzk`, now based on `0e1a5fb` (which makes the `.gc/scripts` gate wrappers independent of `HOME` and `PATH`).
 
 ## Intended Behavior
 
@@ -150,6 +150,12 @@ Added:
 
 All commands ran inside the worktree; `pwd -P` was `/Users/dan/limits/worktrees/li-dzk` before each one.
 
+**Workflow li-kquy, attempt 1 (step li-yy09, 2026-12-10 02:50Z).** The worktree is now based on `0e1a5fb`, which fixes the gate wrapper's dependence on `HOME` and `PATH` (the cause of every earlier gate failure). The source commit is `e3c9de2`, the li-dzk change replayed onto that base. Every `sha256` hash in `trace.upstream` was recomputed and still matches. This attempt changed no source; it updated only this summary's workflow, attempt, step and base ids.
+
+- First verification command: `cd helper && swift build && swift test`. **Result: pass.** "Build complete! (1.86 sec)", then "✔ Test run with 3 tests in 2 suites passed after 0.005 seconds".
+- Final proof command: `rm -rf helper/.build && (cd helper && swift build && swift test); echo "final proof exit=$?"`. **Result: pass**, `final proof exit=0`, 0 warnings in the build log, "Build complete! (16.70 sec)", "✔ Test run with 3 tests in 2 suites passed after 0.004 seconds".
+- Gate: `GC_BEAD_ID=li-yy09 .gc/scripts/checks/build-artifact-valid.sh` from the worktree and the rig root: **pass**, exit 0 from both. With no `HOME` (`env -i PATH=/opt/homebrew/bin:/usr/bin:/bin GC_BEAD_ID=li-yy09 bash .gc/scripts/checks/build-artifact-valid.sh`): **pass**, exit 0. With `bd` off `PATH` the check exits 1 with "bd is required on PATH", so the dispatcher's `PATH` must still include `bd`.
+
 **Workflow li-w5q3, attempt 3 (step li-kvzk, 2026-12-10 01:42Z).** The attempt 2 gate failed the same way as attempt 1 (`gc.attempt_log` on li-nkpo: "gate wrapper: gascity pack scripts not found under ~/.gc/cache/repos"), not with a validation error. `.gc/scripts/pack-dir.sh` is still unchanged in both the rig root and this worktree, so it still relies on `$HOME`. This attempt changed no source and updated only this summary's attempt and step ids.
 
 - First verification command: `cd helper && swift build && swift test`. **Result: pass.** "Build complete!", then "✔ Test run with 3 tests in 2 suites passed".
@@ -210,5 +216,5 @@ The record of the original (li-teb) run follows.
 - **Bin paths differ by build system.** The local toolchain builds with swiftbuild, which puts products in `.build/out/Products/Debug`, not `.build/debug`. Scripts such as `scripts/build-app.sh` should get the path from `swift build --show-bin-path` instead of hard-coding it.
 - **NOTICE describes ports that haven't happened yet.** It describes the touchbar-layers ports that the later core beads perform. Update it if the ported set changes.
 - **The LICENSE copyright holder came from git.** It is the git `user.name` (Dan Grigsby). Change it if the project should name a different holder, such as "the Limits contributors".
-- **The gate environment will most likely fail this last attempt (3 of 3) too.** Until `.gc/scripts/pack-dir.sh` falls back when `HOME` is unset (for example to `GC_HOME`, or the home directory from `~$(id -un)`), the dispatcher's gate fails before validating anything. The gate runs from this worktree's copy at base `e9a0ca5`, so the fix must reach the worktree. That is rig infrastructure, outside li-dzk's boundary, so this step did not change it.
+- **Resolved: the gate environment.** Base `0e1a5fb` makes `.gc/scripts/pack-dir.sh` and the `python3` wrapper work without `HOME` or `PATH`, so the dispatcher's gate now reaches the validator. Earlier workflows (li-teb, li-smtn, li-w5q3) failed only on that.
 - **Resolved since the first run:** `.gc/` (except `.gc/scripts/`) and `worktrees/` are now git-ignored by the base commit `e9a0ca5`, outside this bead's commit.
