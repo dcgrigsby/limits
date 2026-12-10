@@ -10,15 +10,15 @@ methodology:
 producer:
   formula: do-work
   stage: implement
-  attempt: 1
+  attempt: 2
 status: approved
 source_anchor: li-dzk
-step_bead: li-yy09
-prior_step_beads: [li-xr3, li-384b, li-540k, li-ntbj, li-kvzk]
+step_bead: li-01s7
+prior_step_beads: [li-xr3, li-384b, li-540k, li-ntbj, li-kvzk, li-yy09]
 worktree: /Users/dan/limits/worktrees/li-dzk
 base_revision: 0e1a5fb66191b590e18fb6a3765d45aa973b7b24
 created_at: "2026-12-09T20:58:00Z"
-updated_at: "2026-12-10T02:50:00Z"
+updated_at: "2026-12-10T02:55:00Z"
 trace:
   upstream:
     - path: beads/li-dzk
@@ -149,6 +149,12 @@ Added:
 ## Verification
 
 All commands ran inside the worktree; `pwd -P` was `/Users/dan/limits/worktrees/li-dzk` before each one.
+
+**Workflow li-kquy, attempt 2 (step li-01s7, 2026-12-10 02:55Z).** The attempt 1 gate (validation loop li-c9fv) recorded `{"action":"timeout","attempt":"1","outcome":"timeout"}` in `gc.attempt_log`: the 5-minute check timed out, and it reported no validation error. Run by hand, the same check finishes in 1–3 seconds with exit 0, so the timeout looks environmental, on the dispatcher side. This attempt changed no source and recomputed every `sha256` hash in `trace.upstream` (all 15 match). It updated only this summary's attempt and step ids and added this record. Unresolved: the cause of the dispatcher-side timeout. At 02:46:30Z another session added debug tracing to this worktree's copy of `.gc/scripts/checks/build-artifact-valid.sh`. That tracing appends stderr to a scratchpad log, and the edit is left uncommitted and untouched.
+
+- First verification command: `cd helper && swift build && swift test`. **Result: pass.** "Build complete! (0.81 sec)", then "✔ Test run with 3 tests in 2 suites passed after 0.005 seconds".
+- Gate timing: `GC_BEAD_ID=li-01s7 .gc/scripts/checks/build-artifact-valid.sh` from the rig root took 1.1 s, exit 0. `env -i PATH=<bd dir>:/usr/bin:/bin GC_BEAD_ID=li-01s7 bash /Users/dan/limits/.gc/scripts/checks/build-artifact-valid.sh </dev/null` from the worktree took 2.5 s, exit 0.
+- Final proof command: `rm -rf helper/.build && (cd helper && swift build && swift test); echo "final proof exit=$?"`, then the gate from the rig root. **Result: pass.** The clean build printed "Build complete! (14.46 sec)", then "✔ Test run with 3 tests in 2 suites passed after 0.005 seconds", `final proof exit=0`. A rerun without pipes gave build+test exit 0. The gate (`GC_BEAD_ID=li-01s7 .gc/scripts/checks/build-artifact-valid.sh`, rig root) exited 0.
 
 **Workflow li-kquy, attempt 1 (step li-yy09, 2026-12-10 02:50Z).** The worktree is now based on `0e1a5fb`, which fixes the gate wrapper's dependence on `HOME` and `PATH` (the cause of every earlier gate failure). The source commit is `e3c9de2`, the li-dzk change replayed onto that base. Every `sha256` hash in `trace.upstream` was recomputed and still matches. This attempt changed no source; it updated only this summary's workflow, attempt, step and base ids.
 
