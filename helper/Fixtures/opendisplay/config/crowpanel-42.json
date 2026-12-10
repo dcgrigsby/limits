@@ -1,0 +1,88 @@
+{
+  "name": "crowpanel-42",
+  "description": "CrowPanel 4.2in (400x300) as it might be configured after the OpenDisplay port: display packet from Firmware_Unified displays/ep42-400x300.yaml, ESP32-S3 DIY board on USB with pins unset (0xFF), transmission_modes 0x01. Synthetic: hw-firmware-port settles the real values. Length field left 0, as py-opendisplay's serialize_config writes it.",
+  "provenance": {
+    "kind": "generated",
+    "generator": "spike/gen_golden_vectors.py",
+    "chunking": "Firmware_Unified shared/core/od_config_read.c (frames of at most 100 bytes)",
+    "length_field": "zero"
+  },
+  "request_hex": "0040",
+  "notifications_hex": [
+    "004000008500000001000102000100ff000000000000000000000000000000ffff00020000000000000000000000000000000000000000000000040200000000000000ffff00000000000000000000ffff000000000000000000200001020090012c0154",
+    "00400100003f00000000ffffffffff010001ffffffffffffffff0000000000000000000000000000002f43"
+  ],
+  "notifications_with_repeat_hex": [
+    "004000008500000001000102000100ff000000000000000000000000000000ffff00020000000000000000000000000000000000000000000000040200000000000000ffff00000000000000000000ffff000000000000000000200001020090012c0154",
+    "004000008500000001000102000100ff000000000000000000000000000000ffff00020000000000000000000000000000000000000000000000040200000000000000ffff00000000000000000000ffff000000000000000000200001020090012c0154",
+    "00400100003f00000000ffffffffff010001ffffffffffffffff0000000000000000000000000000002f43"
+  ],
+  "config_hex": "000001000102000100ff000000000000000000000000000000ffff00020000000000000000000000000000000000000000000000040200000000000000ffff00000000000000000000ffff000000000000000000200001020090012c0154003f00000000ffffffffff010001ffffffffffffffff0000000000000000000000000000002f43",
+  "config_length": 133,
+  "length_field": 0,
+  "config_version": 1,
+  "crc16": "0x432f",
+  "crc16_if_length_field_not_zeroed": "0x432f",
+  "packets": [
+    {
+      "offset": 3,
+      "number": 0,
+      "type": "0x01",
+      "header_length": 2,
+      "payload_length": 22
+    },
+    {
+      "offset": 27,
+      "number": 0,
+      "type": "0x02",
+      "header_length": 2,
+      "payload_length": 22
+    },
+    {
+      "offset": 51,
+      "number": 0,
+      "type": "0x04",
+      "header_length": 2,
+      "payload_length": 30
+    },
+    {
+      "offset": 83,
+      "number": 0,
+      "type": "0x20",
+      "header_length": 2,
+      "payload_length": 46
+    }
+  ],
+  "display_packet_offset": 83,
+  "display_payload_hex": "0001020090012c0154003f00000000ffffffffff010001ffffffffffffffff000000000000000000000000000000",
+  "display": {
+    "instance_number": 0,
+    "display_technology": 1,
+    "panel_ic_type": 2,
+    "pixel_width": 400,
+    "pixel_height": 300,
+    "active_width_mm": 84,
+    "active_height_mm": 63,
+    "tag_type": 0,
+    "rotation": 0,
+    "reset_pin": 255,
+    "busy_pin": 255,
+    "dc_pin": 255,
+    "cs_pin": 255,
+    "data_pin": 255,
+    "partial_update_support": 1,
+    "color_scheme": 0,
+    "transmission_modes": 1,
+    "clk_pin": 255,
+    "reserved_pins": "ffffffffffffff",
+    "full_update_mC": 0,
+    "frame_split": 0,
+    "frame_scan": 0,
+    "part_width": 0,
+    "part_stride": 0,
+    "plane_invert": 0,
+    "pixel_pack": 0,
+    "row_order": 0,
+    "reserved": "00000000"
+  }
+}
