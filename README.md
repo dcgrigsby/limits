@@ -16,7 +16,7 @@ What you need:
 
 - **A Mac** running macOS 14 or later, with Bluetooth, and Claude Code and/or Codex signed in.
 - **The display: an [Elecrow CrowPanel ESP32 4.2" E-Paper HMI](https://elecrow.com/wiki/CrowPanel_ESP32_E-paper_4.2-inch_HMI_Display.html)** (400×300 black-and-white, ESP32-S3, about $27 from Elecrow; also on Amazon). Two hardware revisions exist: V1.0 (SSD1683 panel) and V1.2 (UC8276C panel, a green circular sticker on the board). Limits has been tested on V1.2; [docs/devices.md](docs/devices.md) says how to tell them apart.
-- **A battery.** The CrowPanel ships without one. To run it away from a USB cable, add a single-cell 3.7 V LiPo with a 2-pin SH1.0 plug; the board charges it over USB-C. Check the polarity before you plug it in, because LiPo plug wiring varies. Battery life has not been measured yet. Without a battery it runs on any USB-C power.
+- **A battery.** The CrowPanel ships without one. To run it away from a USB cable, add a single-cell 3.7 V LiPo with a 2-pin SH1.0 plug; the board charges it over USB-C. Check the polarity before you plug it in, because LiPo plug wiring varies. Battery life has not been measured yet. Without a battery, run it from a USB-C phone charger. Don't leave it plugged into the Mac: the Mac's USB connection restarts it into OpenDisplay's setup mode (see [docs/devices.md](docs/devices.md#elecrow-crowpanel-esp32-42-e-paper-hmi-reference-display)).
 - **A USB-C data cable**, once, to flash the firmware.
 
 Then:

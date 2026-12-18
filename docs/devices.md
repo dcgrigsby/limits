@@ -28,7 +28,7 @@ Limits reads the display's size and rotation when you pair it and draws for that
 
 To tell the revisions apart without opening the case, compare the factory app partition with Elecrow's two factory images (their repository's `factory_firmware/`): the V1.2 unit's matched the green-sticker image byte for byte.
 
-Run it on USB power. How much power Bluetooth listening draws on the ESP32-S3 has not been measured, so battery life is unknown.
+Run it from a USB charger or a battery, not from a computer's USB port. Plugged into a Mac, the board starts twice in quick succession (most likely its CH340 USB-serial chip resets it as the Mac connects), and OpenDisplay reads two quick starts on an unclaimed display as its "set me up" gesture: it shows its SETUP MODE screen and refuses changes for 10 minutes. On a phone charger it starts once and keeps the dashboard (seen 2026-12-18). The computer is needed only for flashing; Limits updates the display over Bluetooth. How much power Bluetooth listening draws on the ESP32-S3 has not been measured, so battery life is unknown.
 
 ### Flashing the CrowPanel
 
