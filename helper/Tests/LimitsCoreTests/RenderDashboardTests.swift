@@ -27,14 +27,14 @@ enum DashboardFixtures {
     static let hour: TimeInterval = 3600
 
     /// Claude 5h 58% left (42% used), 7d 82%: the numbers of the approved design.
-    static func claude(fetchedAgo: TimeInterval = 120, fiveHourResetsIn: TimeInterval = 2 * hour + 39 * 60)
-        -> ProviderSnapshot {
+    /// Without `fiveHour`, the 7d window only (Claude Ultra).
+    static func claude(
+        fetchedAgo: TimeInterval = 120, fiveHourResetsIn: TimeInterval = 2 * hour + 39 * 60, fiveHour: Bool = true
+    ) -> ProviderSnapshot {
         ProviderSnapshot(
-            windows: [
-                window("5h", minutes: 300, used: 42, resetsIn: fiveHourResetsIn),
-                window("7d", minutes: 10080, used: 18, resetsIn: 4 * 24 * hour - 101 * 60),
-            ],
-            plan: "max",
+            windows: (fiveHour ? [window("5h", minutes: 300, used: 42, resetsIn: fiveHourResetsIn)] : [])
+                + [window("7d", minutes: 10080, used: 18, resetsIn: 4 * 24 * hour - 101 * 60)],
+            plan: fiveHour ? "max" : "ultra",
             fetchedAt: now.addingTimeInterval(-fetchedAgo),
             source: "claude-statusline"
         )
@@ -67,11 +67,17 @@ enum DashboardFixtures {
                      now: now)
     }
 
-    /// The snapshot states.
+    /// The snapshot states. Every plan has a 7d window and some a 5h one, so
+    /// with both providers there are four combinations: `two`, `fresh`,
+    /// `three` and `four`.
     static let states: [String: DisplayState] = [
-        // The approved design: Claude 5h and 7d, Codex 7d.
+        // Weekly-only plans on both sides (Claude Ultra, Codex Pro): two dials.
+        "two": state(claude: claude(fiveHour: false), codex: codex()),
+        // The approved design: Claude 5h and 7d (Pro, Max), Codex 7d (Pro).
         "fresh": state(claude: claude(), codex: codex()),
-        // A Codex plan with a 5h window: four dials.
+        // Claude 7d (Ultra), Codex 5h and 7d (Plus): three dials.
+        "three": state(claude: claude(fiveHour: false), codex: codex(fiveHour: true)),
+        // Both with a 5h window (Claude Pro or Max, Codex Plus): four dials.
         "four": state(claude: claude(), codex: codex(fiveHour: true)),
         // Only Codex enabled: one dial.
         "one": only("codex", codex()),
@@ -85,28 +91,6 @@ enum DashboardFixtures {
         "expired": state(claude: claude(fiveHourResetsIn: -20 * 60), codex: codex()),
         // Claude has never been collected; Codex failed before its first success.
         "na": state(claude: nil, codex: ProviderSnapshot(error: "network", errorAt: now)),
-        "many": state(
-            claude: ProviderSnapshot(
-                windows: [
-                    window("5h", minutes: 300, used: 36, resetsIn: 2 * hour),
-                    window("7d", minutes: 10080, used: 19, resetsIn: 4 * 24 * hour),
-                    window("Opus 7d", minutes: 10080, used: 88, resetsIn: 4 * 24 * hour, scope: "Opus"),
-                    window("Sonnet 7d", minutes: 10080, used: 97, resetsIn: 4 * 24 * hour, scope: "Sonnet"),
-                ],
-                plan: "max",
-                fetchedAt: now
-            ),
-            codex: ProviderSnapshot(
-                windows: [
-                    window("5h", minutes: 300, used: 8, resetsIn: 4 * hour),
-                    window("7d", minutes: 10080, used: 65, resetsIn: 3 * 24 * hour),
-                    window("Spark 5h", minutes: 300, used: 0, resetsIn: 5 * hour, scope: "Spark"),
-                    window("Spark 7d", minutes: 10080, used: 100, resetsIn: 6 * 24 * hour, scope: "Spark"),
-                ],
-                plan: "pro",
-                fetchedAt: now
-            )
-        ),
     ]
 
     /// Landscape and portrait, at both panel sizes.
@@ -162,6 +146,35 @@ struct RenderContentTests {
         DashboardContent(state: F.states[name]!)
     }
 
+    @Test("Only the account-wide 5h and 7d windows are drawn, 5h first; scoped and other windows are not")
+    func shownWindows() {
+        let state = F.only("claude", ProviderSnapshot(
+            windows: [
+                F.window("Opus 7d", minutes: 10080, used: 88, resetsIn: 4 * 24 * F.hour, scope: "Opus"),
+                F.window("Spark 5h", minutes: 300, used: 0, resetsIn: 5 * F.hour, scope: "Spark"),
+                F.window("7d", minutes: 10080, used: 19, resetsIn: 4 * 24 * F.hour),
+                F.window("1d", minutes: 1440, used: 50, resetsIn: 20 * F.hour),
+                F.window("?", minutes: nil, used: 50, resetsIn: F.hour),
+                F.window("5h", minutes: 300, used: 36, resetsIn: 2 * F.hour),
+                F.window("5h", minutes: 300, used: 99, resetsIn: 3 * F.hour),
+            ],
+            fetchedAt: F.now))
+        let dials = DashboardContent(state: state).providers[0].dials
+        #expect(dials.map(\.label) == ["2h", "4d"])
+        #expect(dials.map(\.percent) == ["64%", "81%"])
+        #expect(DashboardContent.shownMinutes == [300, 10080])
+
+        // An empty scope counts as account-wide.
+        let empty = F.window("7d", minutes: 10080, used: 10, resetsIn: F.hour, scope: "")
+        #expect(DashboardContent.shownWindows([empty]) == [empty])
+
+        // Only scoped windows: nothing to draw, so N/A.
+        let scoped = F.only("codex", ProviderSnapshot(
+            windows: [F.window("Spark 7d", minutes: 10080, used: 10, resetsIn: F.hour, scope: "Spark")],
+            fetchedAt: F.now))
+        #expect(DashboardContent(state: scoped).providers[0].dials.isEmpty)
+    }
+
     @Test("Countdown: whole days, then hours, then <1h, rounded down; scope kept; no reset time keeps the label")
     func countdown() {
         func label(_ resetsIn: TimeInterval?, scope: String? = nil) -> String {
@@ -194,6 +207,9 @@ struct RenderContentTests {
         #expect(content.providers[1].dials.map(\.percent) == ["35%"])
         #expect(content.providers.flatMap(\.dials).allSatisfy { $0.kind == .fresh })
         #expect(DashboardContent(state: F.states["four"]!).providers[1].dials.map(\.label) == ["4h", "3d"])
+        #expect(DashboardContent(state: F.states["two"]!).providers.map { $0.dials.map(\.label) } == [["3d"], ["3d"]])
+        #expect(DashboardContent(state: F.states["three"]!).providers.map { $0.dials.map(\.percent) }
+            == [["82%"], ["92%", "35%"]])
     }
 
     @Test("Stale only when the latest collection failed, never by age")
@@ -298,13 +314,15 @@ struct RenderLayoutTests {
         #expect(DashboardLayout.angle(left: 1.2) == 390 && DashboardLayout.angle(left: -0.1) == 150)
 
         // 0%, 42% and 100% left.
-        let state = F.only("codex", ProviderSnapshot(
-            windows: [
-                F.window("a", minutes: 1, used: 100, resetsIn: F.hour),
-                F.window("b", minutes: 2, used: 58, resetsIn: F.hour),
-                F.window("c", minutes: 3, used: 0, resetsIn: F.hour),
-            ],
-            fetchedAt: F.now))
+        let state = F.state(
+            claude: ProviderSnapshot(
+                windows: [
+                    F.window("5h", minutes: 300, used: 100, resetsIn: F.hour),
+                    F.window("7d", minutes: 10080, used: 58, resetsIn: F.hour),
+                ],
+                fetchedAt: F.now),
+            codex: ProviderSnapshot(windows: [F.window("7d", minutes: 10080, used: 0, resetsIn: F.hour)],
+                                    fetchedAt: F.now))
         for (width, height) in Self.allSizes {
             let dials = DashboardLayout(content: DashboardContent(state: state),
                                         width: width, height: height).dials
@@ -321,7 +339,7 @@ struct RenderLayoutTests {
 
     @Test("A dial and a logo per window, a group per enabled provider", arguments: allSizes)
     func dialCount(size: (width: Int, height: Int)) {
-        let counts = ["fresh": [2, 1], "four": [2, 2], "one": [1], "stale": [2, 1], "allStale": [2, 1], "expired": [2, 1],
+        let counts = ["two": [1, 1], "fresh": [2, 1], "three": [1, 2], "four": [2, 2], "one": [1], "stale": [2, 1], "allStale": [2, 1], "expired": [2, 1],
                       "na": [0, 0]]
         for (name, perGroup) in counts {
             let layout = layout(name, size.width, size.height)
@@ -330,7 +348,6 @@ struct RenderLayoutTests {
             for (index, count) in perGroup.enumerated() {
                 #expect(layout.dials.filter { $0.group == index }.count == count, "\(name) group \(index)")
             }
-            #expect(layout.groups.allSatisfy { $0.hiddenDials == 0 }, "\(name)")
             // One logo under every dial, and one for a provider without data.
             #expect(layout.logos.count == perGroup.map { max(1, $0) }.reduce(0, +), "\(name)")
         }
@@ -513,18 +530,18 @@ struct RenderLayoutTests {
         }
     }
 
-    @Test("Dials that cannot fit are counted after the last logo as +N")
-    func overflow() {
-        for (width, height) in Self.allSizes {
-            let layout = layout("many", width, height)
-            let hidden = layout.groups.map(\.hiddenDials)
-            #expect(layout.dials.count == 8 - hidden.reduce(0, +), "\(width)x\(height)")
-            #expect(layout.logos.count == layout.dials.count, "\(width)x\(height)")
-            for group in layout.groups where group.hiddenDials > 0 {
-                #expect(layout.texts.contains { $0.string == "+\(group.hiddenDials)" }, "\(width)x\(height)")
+    @Test("Every plan combination draws all its dials, 5h left of 7d, with nothing left over", arguments: allSizes)
+    func combinations(size: (width: Int, height: Int)) {
+        for (name, labels) in [("two", ["3d", "3d"]), ("fresh", ["2h", "3d", "3d"]),
+                               ("three", ["3d", "4h", "3d"]), ("four", ["2h", "3d", "4h", "3d"])] {
+            let layout = layout(name, size.width, size.height)
+            #expect(layout.dials.map(\.label) == labels, "\(name) \(size)")
+            #expect(layout.logos.count == labels.count, "\(name) \(size)")
+            #expect(!layout.texts.contains { $0.string.hasPrefix("+") }, "\(name) \(size)")
+            for group in layout.groups.indices {
+                let dials = layout.dials.filter { $0.group == group }
+                #expect(zip(dials, dials.dropFirst()).allSatisfy { $0.center.x < $1.center.x }, "\(name) \(size)")
             }
-            // 400 px holds six 60 px columns, not eight.
-            if width == 400 { #expect(hidden.reduce(0, +) > 0, "\(width)x\(height)") }
         }
     }
 
@@ -569,7 +586,7 @@ struct RenderLayoutTests {
 
     @Test("PNG round-trips the 1-bit image")
     func pngRoundTrip() throws {
-        let rendered = DashboardRenderer.render(F.states["many"]!, width: 400, height: 300)
+        let rendered = DashboardRenderer.render(F.states["four"]!, width: 400, height: 300)
         #expect(try MonoBitmap(png: rendered.bitmap.pngData()) == rendered.bitmap)
     }
 }
@@ -589,7 +606,7 @@ struct RenderSnapshotTests {
 
     @Test(
         "Golden PNG",
-        arguments: ["fresh", "four", "one", "stale", "allStale", "expired", "na", "many"], DashboardFixtures.sizes
+        arguments: ["two", "fresh", "three", "four", "one", "stale", "allStale", "expired", "na"], DashboardFixtures.sizes
     )
     func snapshot(name: String, size: (width: Int, height: Int)) throws {
         let rendered = DashboardRenderer.render(F.states[name]!, width: size.width, height: size.height)
