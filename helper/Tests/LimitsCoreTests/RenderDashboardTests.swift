@@ -162,18 +162,38 @@ struct RenderContentTests {
         DashboardContent(state: F.states[name]!)
     }
 
+    @Test("Countdown: whole days, then hours, then <1h, rounded down; scope kept; no reset time keeps the label")
+    func countdown() {
+        func label(_ resetsIn: TimeInterval?, scope: String? = nil) -> String {
+            DashboardContent.countdown(F.window("7d", minutes: 10080, used: 10, resetsIn: resetsIn, scope: scope), now: F.now)
+        }
+        #expect(label(6 * 24 * F.hour + 23 * F.hour) == "6d")
+        #expect(label(24 * F.hour) == "1d")
+        #expect(label(24 * F.hour - 1) == "23h")
+        #expect(label(F.hour) == "1h")
+        #expect(label(59 * 60) == "<1h")
+        #expect(label(-60) == "<1h")
+        #expect(label(nil) == "7d")
+        #expect(label(6 * 24 * F.hour, scope: "Opus") == "Opus 6d")
+    }
+
+    @Test("Stale and expired dials keep the window's own label, not a countdown")
+    func staleLabels() {
+        #expect(content("allStale").providers[0].dials.map(\.label) == ["5h", "7d"])
+    }
+
     @Test("Fresh data: one dial per window showing percent left, no markers")
     func fresh() {
         let content = content("fresh")
         #expect(content.providers.map(\.name) == ["Claude", "Codex"])
         #expect(content.providers.map(\.id) == ["claude", "codex"])
         let claude = content.providers[0]
-        #expect(claude.dials.map(\.label) == ["5h", "7d"])
+        #expect(claude.dials.map(\.label) == ["2h", "3d"]) // time left to reset, rounded down
         #expect(claude.dials.map(\.percent) == ["58%", "82%"])
         #expect(claude.dials.map(\.left) == [0.58, 0.82])
         #expect(content.providers[1].dials.map(\.percent) == ["35%"])
         #expect(content.providers.flatMap(\.dials).allSatisfy { $0.kind == .fresh })
-        #expect(DashboardContent(state: F.states["four"]!).providers[1].dials.map(\.label) == ["5h", "7d"])
+        #expect(DashboardContent(state: F.states["four"]!).providers[1].dials.map(\.label) == ["4h", "3d"])
     }
 
     @Test("Stale only when the latest collection failed, never by age")
@@ -227,13 +247,16 @@ struct RenderContentTests {
         #expect(DashboardContent.Provider.noData == "N/A")
     }
 
-    @Test("The content hash ignores the clock; stale dials are content")
+    @Test("The content hash follows the clock only through the countdowns; stale dials are content")
     func contentHash() {
         let state = F.states["fresh"]!
         var later = state
-        later.now = state.now.addingTimeInterval(2 * F.hour) // before Claude's 5h reset at +2:39
+        later.now = state.now.addingTimeInterval(20 * 60) // every countdown keeps its unit: 2h, 3d, 3d
         let a = DashboardContent(state: state)
         #expect(a.contentHash(width: 400, height: 300) == DashboardContent(state: later).contentHash(width: 400, height: 300))
+        var nextHour = state
+        nextHour.now = state.now.addingTimeInterval(40 * 60) // Claude's 5h countdown drops from 2h to 1h
+        #expect(a.contentHash(width: 400, height: 300) != DashboardContent(state: nextHour).contentHash(width: 400, height: 300))
         #expect(a.contentHash(width: 400, height: 300) == content("fresh").contentHash(width: 400, height: 300))
 
         // The all-stale screen is never a duplicate of the screen it replaces.
@@ -314,7 +337,7 @@ struct RenderLayoutTests {
         let fresh = layout("fresh", size.width, size.height)
         #expect(fresh.logos.map(\.provider) == ["claude", "claude", "codex"])
         // No frames, header, names or times: only dials, numbers and logos.
-        #expect(Set(fresh.texts.map(\.string)) == ["58%", "82%", "35%", "5h", "7d", "E", "F"])
+        #expect(Set(fresh.texts.map(\.string)) == ["58%", "82%", "35%", "2h", "3d", "E", "F"])
         #expect(fresh.shapes.allSatisfy { $0.ink == .black })
         // Each logo sits centred under its dial, below the percentage.
         for (dial, logo) in zip(fresh.dials, fresh.logos) {

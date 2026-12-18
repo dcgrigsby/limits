@@ -56,7 +56,7 @@ Colour and grayscale panels, Wi-Fi displays (TRMNL and its self-hosted server pr
 
 - Everything runs on your Mac. Limits has no server and no account.
 - It reads usage from tools already on your Mac: the Codex app-server, and Claude Code's status line. Two opt-ins, both off by default, make Claude data fresher: a background probe that spends a small amount of your Claude quota, and Claude's usage endpoint, which reads Claude Code's sign-in token from the Keychain at call time.
-- Only a picture of the dashboard goes to the display: dials, window labels, percentages and provider logos. Credentials never leave your Mac and are never stored by Limits.
+- Only a picture of the dashboard goes to the display: dials, the time left until each limit resets, percentages and provider logos. Credentials never leave your Mac and are never stored by Limits.
 - Uninstall restores your Claude Code status line and deletes everything Limits wrote.
 
 The full list of what is read, written and sent is in [docs/privacy.md](docs/privacy.md); how each source works is in [docs/data-sources.md](docs/data-sources.md).

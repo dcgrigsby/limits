@@ -143,10 +143,31 @@ public struct DashboardContent: Sendable, Hashable {
                 return Dial(kind: .expired, label: window.label, percent: "—", left: nil)
             }
             let left = Windows.clampPercent(window.remainingPercent)
-            return Dial(kind: .fresh, label: window.label,
+            return Dial(kind: .fresh, label: countdown(window, now: now),
                         percent: "\(Int(left.rounded(.toNearestOrAwayFromZero)))%", left: left / 100)
         }
         return Provider(id: provider.id, name: provider.name, dials: dials)
+    }
+
+    /// The time left until a window resets, rounded down so it never
+    /// overstates it: whole days (`6d`), then hours on the last day (`14h`),
+    /// then `<1h`. A scoped window keeps its scope (`Opus 6d`). Without a reset
+    /// time, the window's own label (`7d`). Stale and expired dials keep the
+    /// window's label, since a countdown on a screen that is not updating
+    /// would drift.
+    public static func countdown(_ window: UsageWindow, now: Date) -> String {
+        guard let resetsAt = window.resetsAt else { return window.label }
+        let seconds = max(0, resetsAt.timeIntervalSince(now))
+        let text: String
+        if seconds >= 86_400 {
+            text = "\(Int(seconds / 86_400))d"
+        } else if seconds >= 3_600 {
+            text = "\(Int(seconds / 3_600))h"
+        } else {
+            text = "<1h"
+        }
+        guard let scope = window.scope, !scope.isEmpty else { return text }
+        return "\(scope) \(text)"
     }
 
     /// Whether the provider's latest collection failed: the store keeps the
@@ -157,7 +178,8 @@ public struct DashboardContent: Sendable, Hashable {
 
     /// A stable SHA-256, in lowercase hex, of everything the dashboard shows,
     /// together with the size it is drawn at. Nothing on the screen depends
-    /// on the clock. Stale dials are content, so the all-stale screen is never
+    /// on the clock except the countdown labels, which change at most once an
+    /// hour. Stale dials are content, so the all-stale screen is never
     /// taken for a duplicate of the screen it replaces. Bump
     /// `DashboardLayout.version` when the drawing changes so the hash changes
     /// with it.
