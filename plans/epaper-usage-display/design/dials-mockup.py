@@ -76,3 +76,39 @@ for i,(name,(lab,pct,reset)) in enumerate(cols):
     dial(d,cx,cy,r,pct,label=(lab,av(17,2)))
     ctext(d,(cx,186*S),f"{pct}%",din(50))
 finish(img,sys.argv[1]+"/C-three-dials.png")
+
+# D: logos instead of names, no inner frames
+L=sys.argv[1]+"/../logos/"
+def logo(img,path,cx,cy,size):
+    m=Image.open(L+path).convert("L"); m=m.resize((size*S,size*S),Image.LANCZOS)
+    img.paste(0,(int(cx-size*S/2),int(cy-size*S/2)),m.point(lambda v:255-v))
+img=Image.new('L',(W,H),255); d=ImageDraw.Draw(img)
+d.rounded_rectangle([0,0,W-1,H-1],radius=14*S,outline=0,width=S*3)
+cols=[(n,w) for n,ws in DATA for w in ws]; n=len(cols); cw=(400-12)/n; prev=None
+for i,(name,(lab,pct,reset)) in enumerate(cols):
+    cx=(6+cw*i+cw/2)*S; cy=92*S; r=int(cw/2-8)*S
+    dial(d,cx,cy,r,pct,label=(lab,av(17,2)))
+    ctext(d,(cx,180*S),f"{pct}%",din(50))
+    if name!=prev:
+        span=[j for j,c in enumerate(cols) if c[0]==name]
+        gx=(6+cw*(span[0]+span[-1]+1)/2)*S
+        logo(img,"claude-mono.png" if name=="Claude" else "codex-mono.png",gx,252*S,44); prev=name
+finish(img,sys.argv[1]+"/D-logos.png")
+
+def row(variant,out):
+    img=Image.new('L',(W,H),255); d=ImageDraw.Draw(img)
+    cols=[(n,w) for n,ws in DATA for w in ws]; n=len(cols); cw=400/n
+    for i,(name,(lab,pct,reset)) in enumerate(cols):
+        cx=(cw*i+cw/2)*S; cy=88*S; r=int(cw/2-6)*S
+        lg="claude-mono.png" if name=="Claude" else "codex-mono.png"
+        if variant=="E":
+            dial(d,cx,cy,r,pct,label=(lab,av(17,2)))
+            ctext(d,(cx,178*S),f"{pct}%",din(52))
+            logo(img,lg,cx,250*S,44)
+        else:
+            dial(d,cx,cy,r,pct)
+            ctext(d,(cx,178*S),f"{pct}%",din(52))
+            tw=d.textlength(lab,font=av(22,2)); gap=8*S; lw=36*S; x0=cx-(lw+gap+tw)/2
+            logo(img,lg,x0+lw/2,250*S,36); d.text((x0+lw+gap,250*S),lab,font=av(22,2),fill=0,anchor="lm")
+    finish(img,out)
+row("E",sys.argv[1]+"/E-no-frame.png"); row("F",sys.argv[1]+"/F-logo-and-window.png")
