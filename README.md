@@ -10,7 +10,7 @@ A desk e-paper display for AI subscription usage. For each subscription (Claude 
 
 ## What it shows
 
-- One dial per limit window (`5h`, `7d`, or a scoped window such as a model-specific one), side by side, with the provider's logo under each: the Claude mark for Claude, the ChatGPT mark for Codex. A provider turned off in Settings is not drawn.
+- One dial per account-wide limit window the plan has: `5h` then `7d`, or `7d` alone, so two to four dials with both providers on. Model-scoped windows, such as a weekly Opus limit, are not drawn; the menu still lists them. Dials sit side by side, with the provider's logo under each: the Claude mark for Claude, the ChatGPT mark for Codex. A provider turned off in Settings is not drawn.
 - Each dial is a fuel gauge: the needle sweeps from E (empty, lower left, with a heavy band for the last 20%) to F (full, lower right), and the percent left is printed large below it.
 - No header, clock, reset times or plan names: the screen shows only what you need at a glance.
 - A dial reads **stale** (a black pill, no needle, no number) when Limits cannot update it: the provider's latest check failed, or the Mac is asleep, or Limits has quit. Just before the Mac sleeps and when Limits quits, it sends a screen with every dial stale; on wake the numbers come back. An idle Claude Code is not stale: its numbers are simply the latest.

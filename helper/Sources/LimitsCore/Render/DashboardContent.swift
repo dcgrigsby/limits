@@ -50,7 +50,14 @@ public struct ClockFormat: Sendable {
 }
 
 /// What the dashboard says, before any geometry: for each provider one dial
-/// per window. `DashboardLayout` places it and `DashboardRenderer` draws it.
+/// per account-wide window it has, at most two. `DashboardLayout` places it
+/// and `DashboardRenderer` draws it.
+///
+/// Every plan has an account-wide weekly window, and some also a 5-hour one
+/// (December 2026: Claude Pro and Max 5h and 7d, Claude Ultra 7d only; Codex
+/// Plus 5h and 7d, Codex Pro 7d only). So a provider shows `7d`, or `5h` then
+/// `7d`, and with both providers on the screen has two to four dials. Scoped
+/// windows (`Opus 7d`, `Spark 5h`) are not drawn; the menu still lists them.
 ///
 /// Each dial shows percent **left**, like a fuel gauge: full at the right end
 /// (`F`), empty at the left (`E`), where the low band (0-20% left) is. There
@@ -79,7 +86,8 @@ public struct DashboardContent: Sendable, Hashable {
         }
 
         public var kind: Kind
-        /// `5h`, `7d`, or a scoped label such as `Opus 7d`.
+        /// The time left to the reset (`2h`, `3d`), or the window's own
+        /// label (`5h`, `7d`) when stale or expired.
         public var label: String
         /// Percent left: `58%`; `—` when expired; `stale` (drawn as a pill) when stale.
         public var percent: String
@@ -100,7 +108,8 @@ public struct DashboardContent: Sendable, Hashable {
         public var id: String
         /// Shown in place of the logo when there is none.
         public var name: String
-        /// One per window; empty when the provider has never had data.
+        /// `5h` then `7d`, each when the provider has it; empty when the
+        /// provider has never had data.
         public var dials: [Dial]
 
         /// What a provider without data shows in place of dials.
@@ -131,7 +140,7 @@ public struct DashboardContent: Sendable, Hashable {
 
     static func provider(_ provider: DisplayState.Provider, now: Date, allStale: Bool) -> Provider {
         let snapshot = provider.snapshot
-        let windows = snapshot?.windows ?? []
+        let windows = shownWindows(snapshot?.windows ?? [])
         guard !windows.isEmpty else { return Provider(id: provider.id, name: provider.name, dials: []) }
 
         let stale = allStale || isStale(snapshot)
@@ -147,6 +156,20 @@ public struct DashboardContent: Sendable, Hashable {
                         percent: "\(Int(left.rounded(.toNearestOrAwayFromZero)))%", left: left / 100)
         }
         return Provider(id: provider.id, name: provider.name, dials: dials)
+    }
+
+    /// The lengths of the windows the dashboard draws, in minutes, in order:
+    /// 5 hours, then 7 days.
+    public static let shownMinutes = [300, 10080]
+
+    /// The account-wide 5-hour and 7-day windows, in that order, each when
+    /// present (the first of each, should there be two). Scoped windows and
+    /// windows of other lengths are left out. A provider whose data has
+    /// neither shows `N/A`, as one without data does.
+    public static func shownWindows(_ windows: [UsageWindow]) -> [UsageWindow] {
+        shownMinutes.compactMap { minutes in
+            windows.first { $0.minutes == minutes && ($0.scope ?? "").isEmpty }
+        }
     }
 
     /// The time left until a window resets, rounded down so it never

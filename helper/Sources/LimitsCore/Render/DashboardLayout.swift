@@ -17,9 +17,8 @@ import Foundation
 /// wide and the providers sit side by side; in portrait each provider gets a
 /// row of its own. A stale dial has no needle and a black `stale` pill in
 /// place of the number. A provider without data gets one column with `N/A`
-/// and its logo. When columns would get narrower than a minimum, the last
-/// dials of the provider with the most are left out and `+N` follows its last
-/// logo.
+/// and its logo. A provider has at most two dials (`5h`, `7d`), so the screen
+/// has at most four columns and every dial fits.
 ///
 /// A dial is a fuel gauge sweeping 240°: 0% left at the lower left (`E`),
 /// through the top, to 100% left at the lower right (`F`). It has a rim, ticks
@@ -27,7 +26,7 @@ import Foundation
 /// at the left end, and a filled triangular needle on a round hub.
 public struct DashboardLayout: Sendable {
     /// Part of the content hash: bump it whenever the drawing changes.
-    public static let version = 2
+    public static let version = 3
 
     public static let baseWidth = 400
     public static let baseHeight = 300
@@ -120,8 +119,6 @@ public struct DashboardLayout: Sendable {
         public var id: String
         public var name: String
         public var frame: Rect
-        /// Dials left out for lack of room.
-        public var hiddenDials: Int
     }
 
     public let width: Int
@@ -168,22 +165,8 @@ public struct DashboardLayout: Sendable {
         let providers = content.providers
         guard !providers.isEmpty, height - top > px(60), width > px(60) else { return }
 
-        // Columns: one per dial, one for a provider without data. Leave out
-        // the last dials of the provider that shows the most (the later one
-        // on a tie) until every column is at least `minColumn` wide.
-        let minColumn = px(60)
-        var shown = providers.map { max(1, $0.dials.count) }
-        if portrait {
-            let capacity = max(1, width / minColumn)
-            shown = shown.map { min($0, capacity) }
-        } else {
-            let capacity = max(providers.count, width / minColumn)
-            while shown.reduce(0, +) > capacity {
-                guard let index = shown.indices.reversed().max(by: { shown[$0] < shown[$1] }),
-                      shown[index] > 1 else { break }
-                shown[index] -= 1
-            }
-        }
+        // Columns: one per dial, one for a provider without data.
+        let shown = providers.map { max(1, $0.dials.count) }
 
         // Each provider's part of the screen.
         var frames: [Rect] = []
@@ -239,8 +222,7 @@ public struct DashboardLayout: Sendable {
 
         for (index, provider) in providers.enumerated() {
             let frame = frames[index]
-            let hidden = provider.dials.count - min(provider.dials.count, shown[index])
-            groups.append(Group(id: provider.id, name: provider.name, frame: frame, hiddenDials: hidden))
+            groups.append(Group(id: provider.id, name: provider.name, frame: frame))
 
             // Spread the slack above the dial, between dial and percent,
             // between percent and logo, and below the logo.
@@ -250,8 +232,7 @@ public struct DashboardLayout: Sendable {
             let percentBaseline = dialTop + radius * dialDepth + slack * 0.30 + percentCap
             let logoTop = Int((percentBaseline + slack * 0.23).rounded())
 
-            let count = provider.dials.isEmpty ? 1 : shown[index]
-            for column in 0..<count {
+            for column in 0..<shown[index] {
                 let centerX = Double(frame.x) + columns[index] * (Double(column) + 0.5)
                 if provider.dials.isEmpty {
                     place(DashboardContent.Provider.noData, font: percentFont, centerX: centerX,
@@ -277,11 +258,6 @@ public struct DashboardLayout: Sendable {
                 } else {
                     place(provider.name, font: labelFont, centerX: centerX, centerY: logo.y + logo.height / 2,
                           maxWidth: Int(columns[index]) - px(4))
-                }
-                if hidden > 0, column == count - 1 {
-                    let x = logo.maxX + px(4)
-                    place("+\(hidden)", font: labelFont, x: x, centerY: logo.y + logo.height / 2,
-                          maxWidth: frame.maxX - x)
                 }
             }
         }
@@ -414,17 +390,6 @@ public struct DashboardLayout: Sendable {
         let width = Self.measure(fitted, font)
         let text = Text(string: fitted, font: font, x: Int((centerX - Double(width) / 2).rounded()),
                         baseline: baseline, width: width, ink: ink)
-        if !fitted.isEmpty { texts.append(text) }
-        return text
-    }
-
-    @discardableResult
-    private mutating func place(
-        _ string: String, font: Font, x: Int, centerY: Int, maxWidth: Int, ink: Ink = .black
-    ) -> Text {
-        let fitted = Self.truncate(string, font, maxWidth: maxWidth)
-        let text = Text(string: fitted, font: font, x: x, baseline: Self.baseline(font, centerY: centerY),
-                        width: Self.measure(fitted, font), ink: ink)
         if !fitted.isEmpty { texts.append(text) }
         return text
     }
