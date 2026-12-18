@@ -31,6 +31,10 @@
 	<string>14.0</string>
 	<key>LSUIElement</key>
 	<true/>
+	<key>NSSupportsAutomaticTermination</key>
+	<false/>
+	<key>NSSupportsSuddenTermination</key>
+	<false/>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>Limits uses Bluetooth to find your e-paper display and send it your usage dashboard.</string>
 	<key>NSHighResolutionCapable</key>

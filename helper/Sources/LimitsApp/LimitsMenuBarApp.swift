@@ -12,6 +12,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
+        // A menu-bar app has no windows, so macOS's automatic termination
+        // would quit it within minutes (seen 2026-12-17: "No windows open
+        // yet"), silently and without the stale push. Info.plist opts out
+        // too; this covers `swift run LimitsApp`.
+        ProcessInfo.processInfo.disableAutomaticTermination(
+            "Limits collects usage and updates the display in the background")
+        ProcessInfo.processInfo.disableSuddenTermination()
         model.start()
         if model.needsOnboarding {
             onboarding.show()
