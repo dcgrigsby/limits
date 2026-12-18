@@ -7,7 +7,7 @@ def av(px,idx=2): return ImageFont.truetype(AV,px*S,index=idx)   # 5≈Demi Bold
 # sample data (used %): Claude 5h 42 (2h 10m), Claude 7d 18 (Mon 9 AM), Codex 7d 65 (Mon 5:34 PM)
 DATA=[("Claude",[("5h",58,"2h 10m"),("7d",82,"Mon 9 AM")]),("Codex",[("7d",35,"Mon 5:34 PM")])]   # percent LEFT
 def ctext(d,xy,t,f,anchor="mm"): d.text(xy,t,font=f,fill=0,anchor=anchor)
-def dial(d,cx,cy,r,pct,sweep=240,ticks=True,label=None,big=None,sub=None,thick=None):
+def dial(d,cx,cy,r,pct,needle=True,sweep=240,ticks=True,label=None,big=None,sub=None,thick=None):
     a0=90+(360-sweep)/2; a1=a0+sweep            # PIL angles: 0=3 o'clock, clockwise
     t=thick or max(3,r//9)
     bb=[cx-r,cy-r,cx+r,cy+r]
@@ -20,6 +20,9 @@ def dial(d,cx,cy,r,pct,sweep=240,ticks=True,label=None,big=None,sub=None,thick=N
             x1,y1=cx+(r-S*3)*math.cos(a),cy+(r-S*3)*math.sin(a); x2,y2=cx+(r-S*3-L)*math.cos(a),cy+(r-S*3-L)*math.sin(a)
             d.line([x1,y1,x2,y2],fill=0,width=S*(3 if i%50==0 else 2))
     # needle
+    if not needle:
+        if label: ctext(d,(cx,cy+r*0.42),label[0],label[1])
+        return
     a=math.radians(a0+sweep*min(max(pct,0),100)/100); nl=r*0.78; bw=r*0.07
     tip=(cx+nl*math.cos(a),cy+nl*math.sin(a)); p=a+math.pi/2
     d.polygon([tip,(cx+bw*math.cos(p),cy+bw*math.sin(p)),(cx-bw*math.cos(p),cy-bw*math.sin(p))],fill=0)
@@ -112,3 +115,63 @@ def row(variant,out):
             logo(img,lg,x0+lw/2,250*S,36); d.text((x0+lw+gap,250*S),lab,font=av(22,2),fill=0,anchor="lm")
     finish(img,out)
 row("E",sys.argv[1]+"/E-no-frame.png"); row("F",sys.argv[1]+"/F-logo-and-window.png")
+
+def rowv(out,ends=False,leftword=False,stale=None):
+    img=Image.new('L',(W,H),255); d=ImageDraw.Draw(img)
+    cols=[(n,w) for n,ws in DATA for w in ws]; n=len(cols); cw=400/n
+    for i,(name,(lab,pct,reset)) in enumerate(cols):
+        cx=(cw*i+cw/2)*S; cy=88*S; r=int(cw/2-6)*S
+        lg="claude-mono.png" if name=="Claude" else "chatgpt-mono.png"
+        dial(d,cx,cy,r,pct,label=(lab,av(17,2)))
+        if ends:
+            for t,a in (("E",150),("F",30)):
+                rr=r*0.62; ctext(d,(cx+rr*math.cos(math.radians(a))-(0 if t=="E" else 0),cy+rr*math.sin(math.radians(a))+r*0.05),t,av(14,0))
+        num=("~" if stale else "")+f"{pct}%"
+        if leftword:
+            f=din(50); fw=d.textlength(num,font=f); lw=d.textlength(" left",font=av(18,2)); x0=cx-(fw+lw)/2
+            d.text((x0,178*S),num,font=f,fill=0,anchor="lm"); d.text((x0+fw,186*S),"left",font=av(18,2),fill=0,anchor="lm")
+        else: ctext(d,(cx,178*S),num,din(50))
+        logo(img,lg,cx,246*S,40)
+    if stale:
+        f=av(15,2); tw=d.textlength(stale,font=f); pw=tw+20*S; y=284*S
+        d.rounded_rectangle([200*S-pw/2,y-11*S,200*S+pw/2,y+11*S],radius=11*S,fill=0)
+        d.text((200*S,y),stale,font=f,fill=255,anchor="mm")
+    finish(img,out)
+O=sys.argv[1]
+rowv(O+"/G-EF.png",ends=True)
+rowv(O+"/H-left.png",leftword=True)
+rowv(O+"/H-left-stale.png",leftword=True,stale="as of 3:10 PM")
+rowv(O+"/G-EF-stale.png",ends=True,stale="as of 3:10 PM")
+
+def stale_view(out,numbers=True,stamp="as of 3:10 PM"):
+    img=Image.new('L',(W,H),255); d=ImageDraw.Draw(img)
+    cols=[(n,w) for n,ws in DATA for w in ws]; n=len(cols); cw=400/n
+    for i,(name,(lab,pct,reset)) in enumerate(cols):
+        cx=(cw*i+cw/2)*S; cy=88*S; r=int(cw/2-6)*S
+        dial(d,cx,cy,r,pct,needle=False,label=(lab,av(17,2)))
+        for t,a in (("E",150),("F",30)):
+            rr=r*0.62; ctext(d,(cx+rr*math.cos(math.radians(a)),cy+rr*math.sin(math.radians(a))+r*0.05),t,av(14,0))
+        if numbers: ctext(d,(cx,178*S),f"{pct}%",din(50))
+        logo(img,"claude-mono.png" if name=="Claude" else "chatgpt-mono.png",cx,(246 if numbers else 200)*S,40)
+    f=av(16,2); tw=d.textlength(stamp,font=f); pw=tw+24*S; y=(284 if numbers else 262)*S
+    d.rounded_rectangle([200*S-pw/2,y-13*S,200*S+pw/2,y+13*S],radius=13*S,fill=0)
+    d.text((200*S,y),stamp,font=f,fill=255,anchor="mm")
+    finish(img,out)
+stale_view(sys.argv[1]+"/S1-stale-numbers.png")
+stale_view(sys.argv[1]+"/S2-stale-bare.png",numbers=False,stamp="Not updated since 3:10 PM")
+
+def final(out,stale=()):
+    img=Image.new('L',(W,H),255); d=ImageDraw.Draw(img)
+    cols=[(n,w) for n,ws in DATA for w in ws]; n=len(cols); cw=400/n
+    for i,(name,(lab,pct,reset)) in enumerate(cols):
+        cx=(cw*i+cw/2)*S; cy=88*S; r=int(cw/2-6)*S; st=name in stale
+        dial(d,cx,cy,r,pct,needle=not st,label=(lab,av(17,2)))
+        for t,a in (("E",150),("F",30)):
+            rr=r*0.62; ctext(d,(cx+rr*math.cos(math.radians(a)),cy+rr*math.sin(math.radians(a))+r*0.05),t,av(14,0))
+        if st:
+            f=av(20,2); pw=d.textlength("stale",font=f)+28*S; y=178*S
+            d.rounded_rectangle([cx-pw/2,y-16*S,cx+pw/2,y+16*S],radius=16*S,fill=0); d.text((cx,y),"stale",font=f,fill=255,anchor="mm")
+        else: ctext(d,(cx,178*S),f"{pct}%",din(50))
+        logo(img,"claude-mono.png" if name=="Claude" else "chatgpt-mono.png",cx,246*S,40)
+    finish(img,out)
+final(sys.argv[1]+"/Z-normal.png"); final(sys.argv[1]+"/Z-codex-stale.png",stale=("Codex",)); final(sys.argv[1]+"/Z-all-stale.png",stale=("Claude","Codex"))
