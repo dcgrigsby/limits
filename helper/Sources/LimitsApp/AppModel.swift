@@ -39,6 +39,8 @@ final class AppModel {
     @ObservationIgnored private let collector: Collector
     @ObservationIgnored private let sleep = SleepFlag()
     @ObservationIgnored private let push: PushController
+    @ObservationIgnored private let powerMonitor = SystemPowerMonitor()
+    @ObservationIgnored private var staleScreen: StaleScreenTrigger?
     @ObservationIgnored private var outcomes: [String: ProviderCollectionOutcome] = [:]
     @ObservationIgnored private var snapshots: [String: ProviderSnapshot] = [:]
     @ObservationIgnored private var running = 0
@@ -88,6 +90,13 @@ final class AppModel {
             sleep.set(false)
             Task { @MainActor in await self?.systemDidWake() }
         })
+
+        // Before sleep, and on quit (`prepareToQuit`), the display gets every
+        // dial marked stale: Limits cannot update it until it runs again.
+        let staleScreen = StaleScreenTrigger { [weak self] _ in await self?.pushAllStale() }
+        staleScreen.start()
+        self.staleScreen = staleScreen
+        powerMonitor.start()
 
         let watcher = FileChangeWatcher(fileURL: files.cache) { [weak self] in
             Task { @MainActor in await self?.collect(.statusLine, only: ["claude"]) }
@@ -358,6 +367,23 @@ final class AppModel {
         Task { pushStatus = await push.statusText(clock: clock) }
     }
 
+    // MARK: - Sleep and quit
+
+    private func pushAllStale() async {
+        guard !isUninstalling else { return }
+        _ = await push.pushAllStale(displayState(now: Date()))
+        pushStatus = await push.statusText(clock: clock)
+    }
+
+    /// Limits is quitting: puts the all-stale screen on the display, waiting
+    /// at most `StaleScreenTrigger.defaultTimeout`.
+    func prepareToQuit() async {
+        guard let staleScreen else { return }
+        await staleScreen.run(.quit)
+        staleScreen.stop()
+        powerMonitor.stop()
+    }
+
     // MARK: - Uninstall
 
     /// Stops collecting, watching and pushing, so nothing writes to the
@@ -371,6 +397,9 @@ final class AppModel {
         let center = NSWorkspace.shared.notificationCenter
         observers.forEach(center.removeObserver)
         observers.removeAll()
+        staleScreen?.stop()
+        staleScreen = nil
+        powerMonitor.stop()
         push.configure(device: nil)
     }
 }

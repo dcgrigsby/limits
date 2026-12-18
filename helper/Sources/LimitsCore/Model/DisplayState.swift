@@ -2,13 +2,13 @@ import Foundation
 
 /// Everything the dashboard shows: the providers in display order, each with
 /// its latest snapshot, and the moment the screen is drawn. `DashboardLayout`
-/// turns it into text and bars; nothing in it depends on the panel size.
+/// turns it into dials; nothing in it depends on the panel size.
 public struct DisplayState: Sendable, Hashable {
-    /// One provider block on the dashboard.
+    /// One provider's dials on the dashboard.
     public struct Provider: Sendable, Hashable {
-        /// Stable identifier, such as `claude` or `codex`.
+        /// Stable identifier, such as `claude` or `codex`; picks the logo.
         public var id: String
-        /// What the block's heading prints, such as `Claude`.
+        /// The provider's name, such as `Claude`: shown when it has no logo.
         public var name: String
         /// The latest snapshot; `nil` when the provider has never been collected.
         public var snapshot: ProviderSnapshot?
@@ -22,19 +22,23 @@ public struct DisplayState: Sendable, Hashable {
 
     /// The providers, in the order the user chose.
     public var providers: [Provider]
-    /// When the screen is drawn: the header's "Updated" time, and the
-    /// reference for staleness, expiry and the "more than 24 hours" rule.
+    /// When the screen is drawn: the reference for expired windows. No time
+    /// is drawn.
     public var now: Date
-    /// Data older than this is marked stale (`~`).
-    public var staleAfter: TimeInterval
+    /// Every dial with data is stale: Limits is about to stop updating the
+    /// display, because the Mac is going to sleep or Limits is quitting.
+    public var allStale: Bool
 
-    public init(
-        providers: [Provider],
-        now: Date,
-        staleAfter: TimeInterval = Staleness.defaultStaleAfter
-    ) {
+    public init(providers: [Provider], now: Date, allStale: Bool = false) {
         self.providers = providers
         self.now = now
-        self.staleAfter = staleAfter
+        self.allStale = allStale
+    }
+
+    /// The same state with every dial stale: the screen pushed before sleep and quit.
+    public func markingAllStale() -> DisplayState {
+        var state = self
+        state.allStale = true
+        return state
     }
 }

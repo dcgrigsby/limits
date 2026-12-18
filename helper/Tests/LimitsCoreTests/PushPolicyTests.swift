@@ -144,7 +144,7 @@ struct PushPolicyTests {
         let triggers = Set(Self.rows.compactMap { row -> PushTrigger? in
             if case .push(let trigger, _) = row.expected { trigger } else { nil }
         })
-        #expect(triggers == Set(PushTrigger.allCases))
+        #expect(triggers == Set(PushTrigger.allCases).subtracting([.departure]))
     }
 
     @Test("Every push in v1 is a full refresh")

@@ -18,7 +18,7 @@ The code lives in `helper/Sources/LimitsCore/Providers/`.
 The collector runs every 5 minutes, when the Mac wakes, when the status-line cache changes, and on **Refresh Now**. It asks the enabled providers at the same time and merges the results into `snapshots.json`:
 
 - A success replaces that provider's windows.
-- A failure keeps the last windows and records the error and its time, so the screen shows old numbers marked as stale rather than nothing.
+- A failure keeps the last windows and records the error and its time, so the menu keeps the last numbers and the display marks that provider's dials stale rather than showing nothing.
 
 Calls that reach a provider's servers (Codex and the usage endpoint) are at least 5 minutes apart, with 15 seconds of slack. After an HTTP 429 the wait doubles each time, up to 60 minutes, and a `Retry-After` from the server is honoured. Reading the local status-line cache is free and is not limited.
 
@@ -98,7 +98,7 @@ public protocol UsageProvider: Sendable {
 }
 ```
 
-`fetch()` returns either a `ProviderSnapshot` (windows built with `Windows.make`, which clamps, labels and computes percent left, plus an optional plan name) or a failure code. Register it in `UsageProviders.enabled` and give it a display name and default setting. The renderer, push policy and Bluetooth code don't change.
+`fetch()` returns either a `ProviderSnapshot` (windows built with `Windows.make`, which clamps, labels and computes percent left, plus an optional plan name) or a failure code. Register it in `UsageProviders.enabled` and give it a display name and default setting. The push policy and Bluetooth code don't change. The display draws a provider's logo under each of its dials; a provider without one in `ProviderLogo` (see `helper/scripts/gen-provider-logos.sh`) gets its name there instead.
 
 ## How numbers are shown
 
@@ -106,9 +106,11 @@ These rules come from touchbar-layers' `quota-core.mjs`:
 
 - **Percent left:** `100 − clamp(used, 0, 100)`, rounded to 0.1. Never percent used.
 - **Labels:** by length, not position: 300 minutes is `5h`, 10080 is `7d`, otherwise `Nd`, `Nh` or `Nm`. Model or limit scopes add a prefix. Unscoped windows sort first, then by length.
-- **Stale** (`~`): no data, or data older than 30 minutes. A failed poll alone doesn't make fresh data stale.
+- **Stale in the menu and status line** (`~`): no data, or data older than 30 minutes. A failed poll alone doesn't make fresh data stale.
 - **Expired** (`—`): the window's reset time has passed.
 - **`N/A`:** the provider has never reported. Limits never shows 100% for missing data.
+
+The display marks staleness differently, because nothing on it shows a time. A dial there is **stale** (a black pill, no needle, no number) only when Limits cannot update it: the provider's latest collection failed (the snapshot keeps an error until the next success), or Limits is about to stop updating the display, before the Mac sleeps and when Limits quits. Age alone never makes a dial stale, so a Claude Code that has been quiet for hours still shows its latest numbers.
 
 ## Delivery to the display: OpenDisplay over Bluetooth LE
 

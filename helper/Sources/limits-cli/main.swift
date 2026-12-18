@@ -15,7 +15,7 @@ import LimitsCore
 
 let usage = """
     usage: limits-cli collect --once [--codex PATH]
-           limits-cli render --out FILE.png [--size WxH] [--rotation N]
+           limits-cli render --out FILE.png [--size WxH] [--rotation N] [--all-stale]
            limits-cli devices [--scan SECONDS]
            limits-cli push [--device ID] (--image FILE.png | --render) [--no-compress]
            limits-cli --version
@@ -32,7 +32,8 @@ let usage = """
                      degrees, or 0-3 quarter turns (default: the paired
                      display's, else 0). For 90 and 270 the PNG is drawn
                      transposed, as the panel shows it; the frame is always in
-                     native order.
+                     native order. --all-stale draws every dial stale, the
+                     screen Limits pushes before sleep and quit.
 
     devices          Scan for OpenDisplay devices (default 5 s) and list each
                      one's identifier, name, signal, battery and flags.

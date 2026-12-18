@@ -77,6 +77,21 @@ final class PushController {
         return outcome
     }
 
+    /// Puts `state` with every dial stale on the display now, outside the
+    /// push policy's timing: before sleep and quit. Does nothing without a
+    /// paired display. Cancelling the calling task stops waiting for an
+    /// upload already running.
+    @discardableResult
+    func pushAllStale(_ state: DisplayState) async -> PushOutcome? {
+        guard let coordinator, let device else { return nil }
+        let config = device.displayConfig
+        let rotation = PanelRotation(degrees: config?.rotation ?? 0) ?? .r0
+        let size = rotation.logicalSize(
+            nativeWidth: config?.pixelWidth ?? 400, nativeHeight: config?.pixelHeight ?? 300)
+        let rendered = DashboardRenderer.render(state.markingAllStale(), width: size.width, height: size.height)
+        return await coordinator.pushNow(PushFrame(rendered, updatedAt: state.now))
+    }
+
     /// The menu's display line.
     func statusText(clock: ClockFormat) async -> String {
         guard let device else { return "No display paired" }

@@ -6,7 +6,7 @@ Limits runs entirely on your Mac. The project runs no server, has no accounts an
 
 | Where it goes | What is sent | When |
 | --- | --- | --- |
-| Your display, over Bluetooth LE | One black-and-white picture of the dashboard. It shows provider names, plan names (such as "Max" or "Plus"), window labels, percent left, reset times and the "Updated" time. | At most every 5 minutes when the numbers change, after wake, and before the screen falls 30 minutes behind |
+| Your display, over Bluetooth LE | One black-and-white picture of the dashboard. It shows a dial per window with its label (such as `5h`) and percent left, the provider logos, and "stale" on dials Limits cannot update. No names, plans, times or account details. | At most every 5 minutes when the numbers change, after wake, at least every 30 minutes while awake, and once with every dial stale before sleep and on quit |
 | Anthropic (`api.anthropic.com`) | Only with the **Claude usage endpoint** opt-in: one request carrying Claude Code's sign-in token, asking for your usage | Each collection, at most every 5 minutes |
 | Anthropic, through Claude Code | Only with the **background probe** opt-in: Claude Code sends a one-letter prompt to the smallest model (`haiku`) under your account | Every 10 minutes by default |
 | OpenAI, through Codex | Limits asks the Codex app-server on your Mac for your rate limits. Codex answers with its own sign-in and may contact OpenAI to do so. Limits sends Codex nothing about you. | At most every 5 minutes |

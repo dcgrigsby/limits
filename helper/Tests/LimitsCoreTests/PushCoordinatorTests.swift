@@ -278,4 +278,78 @@ struct PushCoordinatorTests {
         #expect(writes.last == ODCommand.directWriteEnd(.full).encoded)
         #expect(await coordinator.state.lastPushedHash == rendered.contentHash)
     }
+
+    // MARK: - The all-stale screen before sleep and quit
+
+    @Test("pushNow sends the stale screen at once, even asleep, inside the interval or after a failure")
+    func pushNowIgnoresTiming() async throws {
+        let world = World()
+        let (coordinator, stub) = try await Self.make(world)
+        #expect(await coordinator.offer(Self.frame("A", at: world.now)) == .pushed(.contentChanged))
+        world.advance(60)
+        world.asleep = true
+        #expect(await coordinator.pushNow(Self.frame("stale", at: world.now)) == .pushed(.departure))
+        #expect(await stub.pushCount == 2)
+        #expect(await coordinator.state.lastPushedHash == "stale")
+        // It does not replace the latest real frame.
+        #expect(await coordinator.latestFrame?.contentHash == "A")
+        // Already on the display: not pushed again (sleep, then quit).
+        #expect(await coordinator.pushNow(Self.frame("stale", at: world.now)) == .skipped(.unchanged))
+        #expect(await stub.pushCount == 2)
+    }
+
+    @Test("After the stale screen, wake brings the real numbers back")
+    func wakeAfterStale() async throws {
+        let world = World()
+        let (coordinator, stub) = try await Self.make(world)
+        #expect(await coordinator.offer(Self.frame("A", at: world.now)) == .pushed(.contentChanged))
+        world.asleep = true
+        #expect(await coordinator.pushNow(Self.frame("stale", at: world.now)) == .pushed(.departure))
+        world.advance(60) // woke a minute later, inside the minimum interval
+        world.asleep = false
+        await coordinator.systemDidWake()
+        #expect(await coordinator.evaluate() == .pushed(.wake))
+        #expect(await coordinator.state.lastPushedHash == "A")
+        #expect(await stub.pushCount == 3)
+    }
+
+    @Test("pushNow waits for an upload already running, and keeps pending triggers")
+    func pushNowWaits() async throws {
+        let world = World()
+        let (coordinator, stub) = try await Self.make(world)
+        await coordinator.collectionFinished(success: true)
+        await stub.script([.hang])
+        let first = Task { await coordinator.offer(Self.frame("A", at: world.now)) }
+        while await stub.hungCount == 0 { await Task.yield() }
+        await coordinator.systemDidWake() // recorded while the upload runs
+        let stale = Task { await coordinator.pushNow(Self.frame("stale", at: world.now)) }
+        try await Task.sleep(for: .milliseconds(150))
+        #expect(await stub.pushCount == 1)
+        await stub.release()
+        #expect(await first.value == .pushed(.firstCollection))
+        #expect(await stale.value == .pushed(.departure))
+        #expect(await stub.pushCount == 2)
+        // The wake that came in while uploading is still due: the stale screen did not spend it.
+        #expect(await coordinator.state.wakePending)
+    }
+
+    @Test("pushNow respects a security block")
+    func pushNowBlocked() async throws {
+        let world = World()
+        let (coordinator, stub) = try await Self.make(world)
+        await stub.script([.failure(.refused(.claimed, during: .start))])
+        _ = await coordinator.offer(Self.frame("A", at: world.now))
+        #expect(await coordinator.state.blocked)
+        #expect(await coordinator.pushNow(Self.frame("stale", at: world.now)) == .skipped(.blocked))
+        #expect(await stub.pushCount == 1)
+    }
+
+    @Test("The all-stale render differs from the normal one, so it is never skipped as unchanged")
+    func allStaleHash() {
+        let state = DashboardFixtures.states["fresh"]!
+        let normal = DashboardRenderer.render(state, width: 400, height: 300)
+        let stale = DashboardRenderer.render(state.markingAllStale(), width: 400, height: 300)
+        #expect(normal.contentHash != stale.contentHash)
+        #expect(normal.bitmap != stale.bitmap)
+    }
 }

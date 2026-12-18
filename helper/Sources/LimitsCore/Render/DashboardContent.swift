@@ -1,12 +1,13 @@
 import CryptoKit
 import Foundation
 
-/// Clock times for the dashboard, in the user's locale and time zone.
+/// Clock times, in the user's locale and time zone, for the menu (the
+/// dashboard shows none).
 ///
 /// Reset times are absolute clock times, not countdowns, so they stay right
-/// on a screen that has not refreshed for hours: "3:20 PM" when the reset is
-/// at most 24 hours away, "Thu 3:20 PM" beyond that. The hour cycle (12 or
-/// 24 hours) and the weekday names come from the locale.
+/// after hours without a refresh: "3:20 PM" when the reset is at most 24
+/// hours away, "Thu 3:20 PM" beyond that. The hour cycle (12 or 24 hours)
+/// and the weekday names come from the locale.
 public struct ClockFormat: Sendable {
     public let locale: Locale
     public let timeZone: TimeZone
@@ -33,7 +34,7 @@ public struct ClockFormat: Sendable {
     }
 
     /// ICU puts a narrow no-break space (U+202F) before AM/PM. Helvetica has
-    /// no glyph for it, so the dashboard uses an ordinary space instead.
+    /// no glyph for it, so Limits uses an ordinary space instead.
     static func plainSpaces(_ text: String) -> String {
         text.replacingOccurrences(of: "\u{202F}", with: " ").replacingOccurrences(of: "\u{00A0}", with: " ")
     }
@@ -48,139 +49,125 @@ public struct ClockFormat: Sendable {
     }
 }
 
-/// What the dashboard says, before any geometry: the header, and for each
-/// provider its heading and one row per window. `DashboardLayout` places it
-/// and `DashboardRenderer` draws it.
+/// What the dashboard says, before any geometry: for each provider one dial
+/// per window. `DashboardLayout` places it and `DashboardRenderer` draws it.
 ///
-/// Markers follow `ProviderSummary`: `~` before a stale percentage, `—` for a
-/// window whose reset time has passed, and `N/A` for a provider that has never
-/// had data. A provider with no data is never drawn as 100% left.
+/// Each dial shows percent **left**, like a fuel gauge: full at the right end
+/// (`F`), empty at the left (`E`), where the low band (0-20% left) is. There
+/// is no header, no clock, no reset time and no timestamp anywhere.
+///
+/// Markers, per dial:
+/// - **stale**: Limits cannot update the dial. No needle and no number; a
+///   black pill reading `stale` instead. A provider is stale when its latest
+///   collection failed (its snapshot carries an error; a success clears it),
+///   and every dial is stale on the screen pushed before the Mac sleeps or
+///   Limits quits (`DisplayState.allStale`). Age alone never makes a dial
+///   stale: an idle Claude Code is current, just quiet.
+/// - **expired** (`—`, no needle): the window's reset time has passed and no
+///   newer data came.
+/// - **N/A** (no dial at all): the provider has never had data. A provider
+///   with no data is never drawn as 0% or 100% left.
 public struct DashboardContent: Sendable, Hashable {
-    public struct Row: Sendable, Hashable {
+    public struct Dial: Sendable, Hashable {
         public enum Kind: Sendable, Hashable {
             /// Current numbers.
             case fresh
-            /// The provider's data is older than the stale limit.
+            /// Limits cannot update this dial.
             case stale
             /// The window's reset time has passed: its percentage no longer applies.
             case expired
-            /// The provider has never had data.
-            case noData
         }
 
         public var kind: Kind
-        /// `5h`, `7d`, or a scoped label such as `Opus 7d`; empty for `noData`.
+        /// `5h`, `7d`, or a scoped label such as `Opus 7d`.
         public var label: String
-        /// `80%`, `~80%`, `—` or `N/A`.
+        /// Percent left: `58%`; `—` when expired; `stale` (drawn as a pill) when stale.
         public var percent: String
-        /// How much of the bar to fill, 0...1; `nil` draws the outline only.
-        public var fill: Double?
-        /// The reset as a clock time, `—` when expired or unknown, or a short
-        /// note for `noData`.
-        public var reset: String
+        /// Where the needle points, 0...1 of the sweep (fraction left);
+        /// `nil` draws no needle.
+        public var left: Double?
 
-        public init(kind: Kind, label: String, percent: String, fill: Double?, reset: String) {
+        public init(kind: Kind, label: String, percent: String, left: Double?) {
             self.kind = kind
             self.label = label
             self.percent = percent
-            self.fill = fill
-            self.reset = reset
+            self.left = left
         }
     }
 
-    public struct Block: Sendable, Hashable {
+    public struct Provider: Sendable, Hashable {
+        /// Picks the logo: `claude`, `codex`.
+        public var id: String
+        /// Shown in place of the logo when there is none.
         public var name: String
-        /// The plan, capitalized, such as `Max` or `Plus`.
-        public var plan: String?
-        /// Right-aligned on the heading line: `~ as of 9:10 AM` when stale.
-        public var note: String?
-        public var rows: [Row]
+        /// One per window; empty when the provider has never had data.
+        public var dials: [Dial]
 
-        public init(name: String, plan: String?, note: String?, rows: [Row]) {
+        /// What a provider without data shows in place of dials.
+        public static let noData = "N/A"
+
+        public init(id: String, name: String, dials: [Dial]) {
+            self.id = id
             self.name = name
-            self.plan = plan
-            self.note = note
-            self.rows = rows
+            self.dials = dials
         }
     }
 
-    public var title: String
-    /// `Updated 10:41 AM`.
-    public var updated: String
-    public var blocks: [Block]
+    /// The text in a stale dial's pill.
+    public static let staleText = "stale"
 
-    public init(title: String = "Limits", updated: String, blocks: [Block]) {
-        self.title = title
-        self.updated = updated
-        self.blocks = blocks
+    public var providers: [Provider]
+
+    public init(providers: [Provider]) {
+        self.providers = providers
     }
 
     /// The content for a display state.
-    public init(state: DisplayState, clock: ClockFormat = ClockFormat()) {
-        let blocks = state.providers.map { provider in
-            Self.block(for: provider, now: state.now, staleAfter: state.staleAfter, clock: clock)
-        }
-        self.init(updated: "Updated \(clock.time(state.now))", blocks: blocks)
+    public init(state: DisplayState) {
+        self.init(providers: state.providers.map {
+            Self.provider($0, now: state.now, allStale: state.allStale)
+        })
     }
 
-    static func block(
-        for provider: DisplayState.Provider,
-        now: Date,
-        staleAfter: TimeInterval,
-        clock: ClockFormat
-    ) -> Block {
+    static func provider(_ provider: DisplayState.Provider, now: Date, allStale: Bool) -> Provider {
         let snapshot = provider.snapshot
-        let plan = snapshot?.plan.flatMap { $0.isEmpty ? nil : $0.prefix(1).uppercased() + $0.dropFirst() }
         let windows = snapshot?.windows ?? []
-        guard !windows.isEmpty else {
-            let row = Row(kind: .noData, label: "", percent: "N/A", fill: nil, reset: "no data yet")
-            return Block(name: provider.name, plan: plan, note: nil, rows: [row])
-        }
+        guard !windows.isEmpty else { return Provider(id: provider.id, name: provider.name, dials: []) }
 
-        let stale = Staleness.state(of: snapshot, now: now, staleAfter: staleAfter).isStale
-        var note: String?
-        if stale {
-            note = snapshot?.fetchedAt.map { "~ as of \(Self.asOf($0, now: now, clock: clock))" } ?? "~ stale"
-        }
-
-        let rows = windows.map { window -> Row in
-            let percent = Int(window.remainingPercent.rounded(.toNearestOrAwayFromZero))
-            if Staleness.isExpired(window, now: now) {
-                return Row(kind: .expired, label: window.label, percent: "—", fill: nil, reset: "—")
+        let stale = allStale || isStale(snapshot)
+        let dials = windows.map { window -> Dial in
+            if stale {
+                return Dial(kind: .stale, label: window.label, percent: staleText, left: nil)
             }
-            let reset = window.resetsAt.map { clock.reset($0, now: now) } ?? "—"
-            let fill = Windows.clampPercent(window.remainingPercent) / 100
-            return Row(
-                kind: stale ? .stale : .fresh,
-                label: window.label,
-                percent: stale ? "~\(percent)%" : "\(percent)%",
-                fill: fill,
-                reset: reset
-            )
+            if Staleness.isExpired(window, now: now) {
+                return Dial(kind: .expired, label: window.label, percent: "—", left: nil)
+            }
+            let left = Windows.clampPercent(window.remainingPercent)
+            return Dial(kind: .fresh, label: window.label,
+                        percent: "\(Int(left.rounded(.toNearestOrAwayFromZero)))%", left: left / 100)
         }
-        return Block(name: provider.name, plan: plan, note: note, rows: rows)
+        return Provider(id: provider.id, name: provider.name, dials: dials)
     }
 
-    /// When stale data was fetched: the clock time if it was within the last
-    /// 24 hours, otherwise with the weekday.
-    static func asOf(_ fetchedAt: Date, now: Date, clock: ClockFormat) -> String {
-        now.timeIntervalSince(fetchedAt) > 24 * 60 * 60 ? clock.weekdayTime(fetchedAt) : clock.time(fetchedAt)
+    /// Whether the provider's latest collection failed: the store keeps the
+    /// last windows and records the error, and the next success clears it.
+    public static func isStale(_ snapshot: ProviderSnapshot?) -> Bool {
+        snapshot?.error != nil
     }
 
-    /// A stable SHA-256, in lowercase hex, of everything the dashboard shows
-    /// **except** the "Updated" clock, together with the size it is drawn at.
-    /// The clock changes every minute; `PushPolicy` handles it with its own
-    /// "more than 30 minutes behind" rule, so it must not count as a change of
-    /// content. Bump `DashboardLayout.version` when the drawing changes so
-    /// the hash changes with it.
+    /// A stable SHA-256, in lowercase hex, of everything the dashboard shows,
+    /// together with the size it is drawn at. Nothing on the screen depends
+    /// on the clock. Stale dials are content, so the all-stale screen is never
+    /// taken for a duplicate of the screen it replaces. Bump
+    /// `DashboardLayout.version` when the drawing changes so the hash changes
+    /// with it.
     public func contentHash(width: Int, height: Int) -> String {
         var text = "limits-dashboard:v\(DashboardLayout.version):\(width)x\(height)\n"
-        text += "title:\(title)\n"
-        for block in blocks {
-            text += "block:\(block.name)|\(block.plan ?? "")|\(block.note ?? "")\n"
-            for row in block.rows {
-                let fill = row.fill.map { String(format: "%.4f", $0) } ?? "-"
-                text += "row:\(row.kind)|\(row.label)|\(row.percent)|\(fill)|\(row.reset)\n"
+        for provider in providers {
+            text += "provider:\(provider.id)|\(provider.name)|\(provider.dials.count)\n"
+            for dial in provider.dials {
+                let left = dial.left.map { String(format: "%.4f", $0) } ?? "-"
+                text += "dial:\(dial.kind)|\(dial.label)|\(dial.percent)|\(left)\n"
             }
         }
         return SHA256.hash(data: Data(text.utf8)).map { String(format: "%02x", $0) }.joined()

@@ -1,19 +1,22 @@
 # Limits
 
-A desk e-paper display for AI subscription usage. For each subscription (Claude and Codex in v1), Limits shows the percent left in every limit window, when each window resets, and how fresh the numbers are. A small macOS menu-bar helper collects the usage on your Mac and pushes the rendered screen to an [OpenDisplay](https://opendisplay.org) e-paper display over Bluetooth LE.
+A desk e-paper display for AI subscription usage. For each subscription (Claude and Codex in v1), Limits shows a fuel-gauge dial for every limit window, with the percent left, and marks a dial stale when it can no longer update it. A small macOS menu-bar helper collects the usage on your Mac and pushes the rendered screen to an [OpenDisplay](https://opendisplay.org) e-paper display over Bluetooth LE.
 
-![The Limits dashboard as rendered for a 400×300 display: Claude Max with 64% left in the 5-hour window and 81% in the 7-day window, Codex Plus with 92% and 35%, each with a bar and a reset time](helper/Fixtures/render/dashboard-fresh-400x300.png)
+![The Limits dashboard as rendered for a 400×300 display: three fuel-gauge dials, Claude 5h at 58% left and 7d at 82% with the Claude logo under each, and Codex 7d at 35% with the ChatGPT logo](helper/Fixtures/render/dashboard-fresh-400x300.png)
 
-*The dashboard at 400×300, as the renderer draws it for the reference display (a test snapshot with sample numbers). Every number is percent **left**, and each reset is a clock time, so the screen stays correct while your Mac sleeps.*
+*The dashboard at 400×300, as the renderer draws it for the reference display (a test snapshot with sample numbers). Every number is percent **left**: a dial reads like a fuel gauge, full at F and empty at E.*
 
 **Status:** early development. The helper builds and its tests pass, but there is no signed download yet, and the reference display (the CrowPanel 4.2") still needs its OpenDisplay port. See [What works today](#what-works-today).
 
 ## What it shows
 
-- One block per provider, with its plan (for example "Claude Max" or "Codex Plus").
-- One row per limit window (`5h`, `7d`, or a scoped window such as a model-specific one): percent left in large type, a bar, and the reset time ("3:20 PM", or "Thu 3:20 PM" when it is more than a day away).
-- "Updated 10:41 AM" in the header, so an old screen looks old.
-- `~` marks data older than 30 minutes, `—` marks a window whose reset time has passed, and `N/A` means a provider has never reported. Limits never pretends you have 100%.
+- One dial per limit window (`5h`, `7d`, or a scoped window such as a model-specific one), side by side, with the provider's logo under each: the Claude mark for Claude, the ChatGPT mark for Codex. A provider turned off in Settings is not drawn.
+- Each dial is a fuel gauge: the needle sweeps from E (empty, lower left, with a heavy band for the last 20%) to F (full, lower right), and the percent left is printed large below it.
+- No header, clock, reset times or plan names: the screen shows only what you need at a glance.
+- A dial reads **stale** (a black pill, no needle, no number) when Limits cannot update it: the provider's latest check failed, or the Mac is asleep, or Limits has quit. Just before the Mac sleeps and when Limits quits, it sends a screen with every dial stale; on wake the numbers come back. An idle Claude Code is not stale: its numbers are simply the latest.
+- `—` marks a window whose reset time has passed with no newer data, and `N/A` means a provider has never reported. Limits never pretends you have 100%.
+
+The Claude and ChatGPT logos are Anthropic's and OpenAI's marks, taken from their macOS apps. Using them on a display you build for yourself is fine; selling pre-flashed or pre-built units with them needs Anthropic's and OpenAI's permission.
 
 ## Install
 
@@ -53,7 +56,7 @@ Colour and grayscale panels, Wi-Fi displays (TRMNL and its self-hosted server pr
 
 - Everything runs on your Mac. Limits has no server and no account.
 - It reads usage from tools already on your Mac: the Codex app-server, and Claude Code's status line. Two opt-ins, both off by default, make Claude data fresher: a background probe that spends a small amount of your Claude quota, and Claude's usage endpoint, which reads Claude Code's sign-in token from the Keychain at call time.
-- Only a picture of the dashboard goes to the display: labels, percentages, reset times, plan names and the "Updated" time. Credentials never leave your Mac and are never stored by Limits.
+- Only a picture of the dashboard goes to the display: dials, window labels, percentages and provider logos. Credentials never leave your Mac and are never stored by Limits.
 - Uninstall restores your Claude Code status line and deletes everything Limits wrote.
 
 The full list of what is read, written and sent is in [docs/privacy.md](docs/privacy.md); how each source works is in [docs/data-sources.md](docs/data-sources.md).

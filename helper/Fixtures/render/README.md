@@ -4,15 +4,18 @@ Golden PNGs for `DashboardRenderer` (`helper/Sources/LimitsCore/Render`), checke
 
 | State | What it shows |
 | --- | --- |
-| `fresh` | Claude (Max) and Codex (Plus), two windows each, all current. |
-| `stale` | Claude's data is two hours old: `~` before each percentage, a checkerboard (grey) bar fill, and `~ as of 8:41 AM` in its heading. Codex is current. |
-| `expired` | Claude's 5-hour window reset 20 minutes ago: `—` for the percentage and the reset, and an empty bar. |
-| `na` | No provider has ever had data: `N/A` and "no data yet", never 100%. |
-| `many` | Eight windows, including scoped ones (`Opus 7d`, `Spark 5h`). The last one does not fit, so the Codex heading says `+1 more`. |
+| `fresh` | The approved design: Claude 5h 58% left and 7d 82%, Codex 7d 35%. Three dials, a logo under each. |
+| `four` | A Codex plan with a 5-hour window too: four dials. |
+| `one` | Only Codex enabled: one dial. |
+| `stale` | Codex's latest collection failed: its dial has no needle and a black `stale` pill. Claude Code has been idle for three hours and is not stale. |
+| `allStale` | The screen pushed before sleep and quit: every dial stale. |
+| `expired` | Claude's 5-hour window reset 20 minutes ago: `—` and no needle. |
+| `na` | No provider has ever had data: `N/A` above each logo, never 0% or 100%. |
+| `many` | Eight windows, including scoped ones (`Opus 7d`, `Spark 5h`). At 400 px wide only six columns fit, so each provider shows `+1` after its last logo. |
 
-Each state is drawn at 400×300 (the CrowPanel 4.2") and 800×480 (the 4.26" kit). The inputs are fixed in `DashboardFixtures`: Thursday 2026-12-10 10:41 AM in America/Chicago, formatted with the `en_US_POSIX` locale, so the images do not depend on the Mac's own settings.
+Each state is drawn at 400×300 (the CrowPanel 4.2"), 800×480 (the 4.26" kit), and both in portrait (300×400, 480×800), where the providers stack in rows. The inputs are fixed in `DashboardFixtures` (Thursday 2026-12-10 10:41 AM), and nothing on the screen depends on the clock or the Mac's locale.
 
-The plan asks for a human to review these once and then freeze them. As of 2026-12-10 only the implementing agent has looked at them, so that review is still to do. When a drawing change is intended, bump `DashboardLayout.version` (it is part of the content hash) and re-record them:
+The plan asks for a human to review these once and then freeze them. Dan approved the dial design on 2026-12-17 from mockups (`plans/epaper-usage-display/design/`); these renders of it still need his look on glass. When a drawing change is intended, bump `DashboardLayout.version` (it is part of the content hash) and re-record them:
 
 ```sh
 cd helper && LIMITS_RECORD_SNAPSHOTS=1 swift test --filter RenderSnapshot
@@ -20,4 +23,4 @@ cd helper && LIMITS_RECORD_SNAPSHOTS=1 swift test --filter RenderSnapshot
 
 Then look at every changed image before committing it. When a snapshot differs, the test writes the actual image to `$TMPDIR/limits-render-snapshots/` and reports how many pixels differ.
 
-The text uses Helvetica, drawn with antialiasing and font smoothing off. A macOS update that changes Helvetica's outlines or hinting would change these images. If that happens, re-record them and review the changes.
+Numbers use DIN Alternate Bold and labels Avenir Next (both ship with macOS); shapes, logos and text are antialiased and then thresholded at 128. A macOS update that changes those fonts would change these images. If that happens, re-record them and review the changes.

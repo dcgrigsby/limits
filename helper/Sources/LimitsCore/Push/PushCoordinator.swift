@@ -6,7 +6,8 @@ public struct PushFrame: Sendable, Hashable {
     public var contentHash: String
     /// The image at the logical size; the uploader applies the panel's rotation.
     public var bitmap: MonoBitmap
-    /// The "Updated" time drawn in the header (`DisplayState.now`).
+    /// When the frame was drawn (`DisplayState.now`). The screen shows no
+    /// time; the policy's 30-minute refresh rule still counts from it.
     public var updatedAt: Date
 
     public init(contentHash: String, bitmap: MonoBitmap, updatedAt: Date) {
@@ -158,8 +159,42 @@ public actor PushCoordinator {
             refresh = pushRefresh
         }
 
+        return await upload(frame, trigger: trigger, refresh: refresh, decidedAt: decidedAt)
+    }
+
+    /// Pushes `frame` now, outside the policy's timing rules: the all-stale
+    /// screen, when the Mac is about to sleep or Limits is quitting. It
+    /// ignores the minimum interval, the retry wait and the sleep flag, waits
+    /// for an upload already running (until the calling task is cancelled),
+    /// and skips only when pushing is blocked or the display already shows
+    /// this content. The frame does not replace `latestFrame`, so the next
+    /// `evaluate` after wake offers the real numbers again.
+    @discardableResult
+    public func pushNow(_ frame: PushFrame) async -> PushOutcome {
+        while isUploading {
+            guard (try? await Task.sleep(for: .milliseconds(100))) != nil else { return .busy }
+        }
+        if state.blocked { return record(.skipped(.blocked)) }
+        if state.lastPushedHash == frame.contentHash { return record(.skipped(.unchanged)) }
+        // The stale screen is not the real numbers: wake and first-collection
+        // triggers stay pending.
+        let nothing = PushState.Pending(wakeCount: state.wakeCount, wake: false, firstCollection: false)
+        return record(await upload(frame, trigger: .departure, refresh: policy.refresh, decidedAt: now(),
+                                   covering: nothing))
+    }
+
+    private func record(_ outcome: PushOutcome) -> PushOutcome {
+        lastOutcome = outcome
+        return outcome
+    }
+
+    /// Uploads one frame and records the result.
+    private func upload(
+        _ frame: PushFrame, trigger: PushTrigger, refresh: ODRefreshMode, decidedAt: Date,
+        covering: PushState.Pending? = nil
+    ) async -> PushOutcome {
         // A wake or first collection recorded while the upload runs stays pending.
-        let covering = state.pending
+        let covering = covering ?? state.pending
         // One upload at a time: other calls see `.busy` until this one ends.
         isUploading = true
         defer { isUploading = false }

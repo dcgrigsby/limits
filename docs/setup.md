@@ -61,7 +61,9 @@ Pairing never asks for a Wi-Fi network, a password or a server address. If your 
 
 The last screen shows the paired display and its size. Click **Done**.
 
-Limits checks for new usage every 5 minutes, when the Mac wakes, and whenever Claude Code updates its status line. It sends a new image when the numbers change (at most every 5 minutes), after the Mac wakes, and before the "Updated" time on the display falls more than 30 minutes behind. While the Mac sleeps, or the display is out of range, the display keeps its last image with its "Updated" time, so it is obvious the numbers are old.
+Limits checks for new usage every 5 minutes, when the Mac wakes, and whenever Claude Code updates its status line. It sends a new image when the numbers change (at most every 5 minutes), after the Mac wakes, and at least every 30 minutes while the Mac is awake. Each dial shows the percent **left**, like a fuel gauge.
+
+A dial shows **stale** (no needle, no number) whenever Limits cannot update it. If a provider's latest check fails (for example, Codex's app-server cannot be reached), its dials turn stale until a check works again. Just before the Mac sleeps, and when you quit Limits, it sends a screen with every dial stale, so a display left alone never shows old numbers as if they were current. Sleep and quitting wait up to 20 seconds for that image. When the Mac wakes, the real numbers come back with the next image. A quiet Claude Code is not stale: Claude's numbers are the latest Claude Code reported. If the display is out of range at sleep or quit time, it keeps the last image it got.
 
 ## The menu
 

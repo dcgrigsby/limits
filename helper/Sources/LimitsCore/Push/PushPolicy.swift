@@ -13,6 +13,10 @@ public enum PushTrigger: String, Sendable, Hashable, CaseIterable, CustomStringC
     /// The "Updated" time on the display is more than 30 minutes behind, and
     /// the frame on offer would bring it within 30 minutes.
     case updatedLag
+    /// Limits is about to stop updating the display (the Mac is going to
+    /// sleep, or Limits is quitting): the all-stale screen goes out at once.
+    /// `PushCoordinator.pushNow` sends it; the policy never decides it.
+    case departure
 
     public var description: String {
         switch self {
@@ -20,6 +24,7 @@ public enum PushTrigger: String, Sendable, Hashable, CaseIterable, CustomStringC
         case .firstCollection: "after the first collection"
         case .contentChanged: "content changed"
         case .updatedLag: "\"Updated\" time behind"
+        case .departure: "before sleep or quit"
         }
     }
 }

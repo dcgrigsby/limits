@@ -17,6 +17,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             onboarding.show()
         }
     }
+
+    /// Before quitting, the display gets every dial marked stale. Quitting
+    /// waits for that push, 20 seconds at most.
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        Task { @MainActor in
+            await model.prepareToQuit()
+            sender.reply(toApplicationShouldTerminate: true)
+        }
+        return .terminateLater
+    }
 }
 
 @main

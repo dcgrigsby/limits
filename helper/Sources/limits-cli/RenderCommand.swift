@@ -1,24 +1,27 @@
 import Foundation
 import LimitsCore
 
-/// `render --out FILE.png [--size WxH] [--rotation N]`: draws the stored
-/// snapshots of the enabled providers, writes the logical image as a PNG and
-/// the packed MONO frame (native panel order) as FILE.bin.
+/// `render --out FILE.png [--size WxH] [--rotation N] [--all-stale]`: draws
+/// the stored snapshots of the enabled providers, writes the logical image as
+/// a PNG and the packed MONO frame (native panel order) as FILE.bin.
+/// `--all-stale` draws the screen Limits pushes before sleep and quit.
 struct RenderCommand {
     var output: URL
     var size: (width: Int, height: Int)?
     var rotation: PanelRotation?
+    var allStale = false
 
     /// The size and rotation used when neither the options nor a paired
     /// display give one: the 4.2" panel.
     static let defaultSize = (width: DashboardLayout.baseWidth, height: DashboardLayout.baseHeight)
 
     init(arguments: [String]) throws {
-        let options = try ParsedOptions(arguments, valued: ["--out", "--size", "--rotation"], flags: [])
+        let options = try ParsedOptions(arguments, valued: ["--out", "--size", "--rotation"], flags: ["--all-stale"])
         guard let out = options["--out"], !out.isEmpty else { throw UsageError("render needs --out FILE.png") }
         output = URL(fileURLWithPath: (out as NSString).expandingTildeInPath)
         size = try options["--size"].map(Self.parseSize)
         rotation = try options["--rotation"].map(Self.parseRotation)
+        allStale = options.flags.contains("--all-stale")
     }
 
     static func parseSize(_ text: String) throws -> (width: Int, height: Int) {
@@ -66,7 +69,8 @@ struct RenderCommand {
             providers: settings.enabledProviderIDs.map {
                 DisplayState.Provider(id: $0, name: providerName($0), snapshot: snapshots[$0])
             },
-            now: Date()
+            now: Date(),
+            allStale: allStale
         )
         let rendered = DashboardRenderer.render(state, width: logical.width, height: logical.height)
         let frame = rendered.frame(rotation: rotation)
