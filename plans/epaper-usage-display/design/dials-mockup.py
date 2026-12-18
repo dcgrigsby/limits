@@ -92,7 +92,7 @@ for i,(name,(lab,pct,reset)) in enumerate(cols):
     if name!=prev:
         span=[j for j,c in enumerate(cols) if c[0]==name]
         gx=(6+cw*(span[0]+span[-1]+1)/2)*S
-        logo(img,"claude-mono.png" if name=="Claude" else "codex-mono.png",gx,252*S,44); prev=name
+        logo(img,"claude-mono.png" if name=="Claude" else "chatgpt-mono.png",gx,252*S,44); prev=name
 finish(img,sys.argv[1]+"/D-logos.png")
 
 def row(variant,out):
@@ -100,7 +100,7 @@ def row(variant,out):
     cols=[(n,w) for n,ws in DATA for w in ws]; n=len(cols); cw=400/n
     for i,(name,(lab,pct,reset)) in enumerate(cols):
         cx=(cw*i+cw/2)*S; cy=88*S; r=int(cw/2-6)*S
-        lg="claude-mono.png" if name=="Claude" else "codex-mono.png"
+        lg="claude-mono.png" if name=="Claude" else "chatgpt-mono.png"
         if variant=="E":
             dial(d,cx,cy,r,pct,label=(lab,av(17,2)))
             ctext(d,(cx,178*S),f"{pct}%",din(52))
