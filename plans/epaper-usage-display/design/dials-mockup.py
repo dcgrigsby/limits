@@ -5,7 +5,7 @@ DIN="/System/Library/Fonts/Supplemental/DIN Alternate Bold.ttf"; AV="/System/Lib
 def din(px): return ImageFont.truetype(DIN,px*S)
 def av(px,idx=2): return ImageFont.truetype(AV,px*S,index=idx)   # 5≈Demi Bold, 2≈Medium? pick below
 # sample data (used %): Claude 5h 42 (2h 10m), Claude 7d 18 (Mon 9 AM), Codex 7d 65 (Mon 5:34 PM)
-DATA=[("Claude",[("5h",42,"2h 10m"),("7d",18,"Mon 9 AM")]),("Codex",[("7d",65,"Mon 5:34 PM")])]
+DATA=[("Claude",[("5h",58,"2h 10m"),("7d",82,"Mon 9 AM")]),("Codex",[("7d",35,"Mon 5:34 PM")])]   # percent LEFT
 def ctext(d,xy,t,f,anchor="mm"): d.text(xy,t,font=f,fill=0,anchor=anchor)
 def dial(d,cx,cy,r,pct,sweep=240,ticks=True,label=None,big=None,sub=None,thick=None):
     a0=90+(360-sweep)/2; a1=a0+sweep            # PIL angles: 0=3 o'clock, clockwise
@@ -13,7 +13,7 @@ def dial(d,cx,cy,r,pct,sweep=240,ticks=True,label=None,big=None,sub=None,thick=N
     bb=[cx-r,cy-r,cx+r,cy+r]
     d.arc(bb,a0,a1,fill=0,width=S*2)                         # outer rim
     # red zone 80-100% as a solid band
-    d.arc([cx-r+S*3,cy-r+S*3,cx+r-S*3,cy+r-S*3],a0+sweep*0.8,a1,fill=0,width=t)
+    d.arc([cx-r+S*3,cy-r+S*3,cx+r-S*3,cy+r-S*3],a0,a0+sweep*0.2,fill=0,width=t)   # low-fuel band: 0-20% left
     if ticks:
         for i in range(0,101,10):
             a=math.radians(a0+sweep*i/100); L=r*(0.16 if i%50==0 else 0.09)
