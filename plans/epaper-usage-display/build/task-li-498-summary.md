@@ -14,7 +14,7 @@ producer:
 status: approved
 source_anchor: li-498
 step_bead: li-m1c6
-worktree: /Users/dan/limits/worktrees/li-498
+worktree: ~/limits/worktrees/li-498
 base_revision: c08aff9
 implementation_commit: ea6a7310c20a6763fbd6007a4df4b1bc29996c76
 created_at: "2026-12-10T18:26:17Z"
@@ -88,7 +88,7 @@ Ambiguities recorded, because headless mode cannot ask:
 ## Verification
 
 - **First verification command:** `cd helper && swift test --filter Push`. It first failed with 1 test and 2 issues, because the scenario test expected the lag measured from the wrong frame's "Updated" time. After the test was fixed, the result was **pass**: 14 tests in 2 suites, with 30 decision-table cases.
-- **Final proof command:** `cd helper && swift build && swift test` from `/Users/dan/limits/worktrees/li-498`. Result: **pass**. The build completed with no warnings in the new files, and 199 tests in 35 suites passed.
+- **Final proof command:** `cd helper && swift build && swift test` from `~/limits/worktrees/li-498`. Result: **pass**. The build completed with no warnings in the new files, and 199 tests in 35 suites passed.
 
 | ID | Status |
 | --- | --- |

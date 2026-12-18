@@ -14,7 +14,7 @@ producer:
 status: approved
 source_anchor: li-w1i
 step_bead: li-smvui
-worktree: /Users/dan/limits/worktrees/li-w1i
+worktree: ~/limits/worktrees/li-w1i
 base_revision: a110987
 implementation_commit: 1d9a3c7ff0abb8d3e99e5f1256b12300d04f4830
 created_at: "2026-12-10T19:33:42Z"
@@ -101,7 +101,7 @@ Every factual claim was checked against the code at `a110987` (provider sources,
 
 - First verification command: `python3 /private/tmp/claude-501/s/782946238788/scratchpad/checklinks.py .` (run from the worktree; checks every relative link and `#anchor` in README.md and docs/*.md, skipping code blocks). Result: pass, "checked 24 relative links in 6 files, 0 problems".
 - Claims checked against source with targeted `grep`/`sed` reads of the files listed in Summary. Three draft claims were corrected as a result: the OAuth opt-in replaces the status line rather than falling back to it (`UsageProviders.enabled`); `esptool` is not a `spike/` dependency; the README no longer says re-running setup repairs a moved app (`refreshStatusLine` treats any `limits-statusline` path as installed).
-- Final proof command: `cd /Users/dan/limits/worktrees/li-w1i && python3 /private/tmp/claude-501/s/782946238788/scratchpad/checklinks.py . && git diff --stat a110987..HEAD -- . ':!plans'` (after both commits). Result: pass; link check "checked 24 relative links in 6 files, 0 problems", and outside `plans/` the item changes only README.md and the four new docs/ files (5 files, 449 insertions, 3 deletions).
+- Final proof command: `cd ~/limits/worktrees/li-w1i && python3 /private/tmp/claude-501/s/782946238788/scratchpad/checklinks.py . && git diff --stat a110987..HEAD -- . ':!plans'` (after both commits). Result: pass; link check "checked 24 relative links in 6 files, 0 problems", and outside `plans/` the item changes only README.md and the four new docs/ files (5 files, 449 insertions, 3 deletions).
 - No Swift code changed, so `swift build`/`swift test` were not rerun; master at `a110987` was verified by the mayor's integration.
 
 ## Remaining Risks

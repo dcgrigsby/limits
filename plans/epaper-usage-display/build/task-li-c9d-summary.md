@@ -14,7 +14,7 @@ producer:
 status: approved
 source_anchor: li-c9d
 step_bead: li-d6fv
-worktree: /Users/dan/limits/worktrees/li-c9d
+worktree: ~/limits/worktrees/li-c9d
 base_revision: fc25544
 implementation_commit: b7f8a3c48f17176bd3a1cc8270a779a888c5f973
 created_at: "2026-12-10T19:20:00Z"
@@ -98,7 +98,7 @@ trace:
 
 ## Verification
 
-All commands ran inside `/Users/dan/limits/worktrees/li-c9d`.
+All commands ran inside `~/limits/worktrees/li-c9d`.
 
 - First verification command: `cd helper && ./scripts/build-app.sh && codesign --verify --deep --strict build/Limits.app`: **pass** (release build 174 s, "build-app: built .../Limits.app (com.limits.Limits 0.1.0 build 61)", verify exit 0).
 - Inspection: `codesign -dv` on app and helper (identifiers `com.limits.Limits` and `com.limits.Limits.statusline`, flags adhoc,runtime); `codesign -d --entitlements -` shows the bluetooth key; `plutil -p` shows the filled-in keys; `plutil -lint` passes on both resource files.

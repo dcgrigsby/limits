@@ -14,7 +14,7 @@ producer:
 status: approved
 source_anchor: li-56s
 step_bead: li-ky6r
-worktree: /Users/dan/limits/worktrees/li-56s
+worktree: ~/limits/worktrees/li-56s
 base_revision: 192caeb21f67071b1ca2c3f0ec0e5de7368e6b42
 created_at: "2026-12-09T22:10:33Z"
 updated_at: "2026-12-10T03:05:00Z"
@@ -133,7 +133,7 @@ This step created `spike/` as a uv project (Python 3.13, py-opendisplay pinned t
 - **`odspike.py`:** code the scripts share.
 - **`helper/Fixtures/opendisplay/README.md`:** describes every vector file and format for the Swift tests.
 
-Every vector is checked against code written from the protocol text before it is written, and a regeneration from nothing reproduces the committed bytes exactly. The source was first committed as `60b3f64` on `0835c87` (step li-dka, root li-5p5). For this run (root li-p8ku, step li-ky6r), prepare-worktree li-zixx replayed it unchanged as `0324d21` on rig master `192caeb` in the detached worktree `/Users/dan/limits/worktrees/li-56s`. This step re-verified it without changing the source; the only edit is this summary.
+Every vector is checked against code written from the protocol text before it is written, and a regeneration from nothing reproduces the committed bytes exactly. The source was first committed as `60b3f64` on `0835c87` (step li-dka, root li-5p5). For this run (root li-p8ku, step li-ky6r), prepare-worktree li-zixx replayed it unchanged as `0324d21` on rig master `192caeb` in the detached worktree `~/limits/worktrees/li-56s`. This step re-verified it without changing the source; the only edit is this summary.
 
 ## Intended Behavior
 
@@ -231,7 +231,7 @@ All files are new; nothing existing was modified.
 
 ### Re-verification for root li-p8ku (step li-ky6r, 2026-12-10)
 
-The worktree HEAD was `0324d21` on `192caeb`, the tree was clean, and `pwd -P` was `/Users/dan/limits/worktrees/li-56s`.
+The worktree HEAD was `0324d21` on `192caeb`, the tree was clean, and `pwd -P` was `~/limits/worktrees/li-56s`.
 
 - **First verification command:** `cd spike && uv run python gen_golden_vectors.py && git diff --exit-code ../helper/Fixtures/opendisplay`. **Result: pass, exit 0** ("0 written, 21 unchanged").
 - `uv run python push_test_image.py --help`: exit 0.
@@ -241,7 +241,7 @@ The worktree HEAD was `0324d21` on `192caeb`, the tree was clean, and `pwd -P` w
 
 ### Original run (step li-dka, base 0835c87)
 
-All commands ran inside the worktree. `pwd -P` was checked to be `/Users/dan/limits/worktrees/li-56s` or its `spike/` subdirectory before each command.
+All commands ran inside the worktree. `pwd -P` was checked to be `~/limits/worktrees/li-56s` or its `spike/` subdirectory before each command.
 
 **First verification command:** `cd spike && uv run python gen_golden_vectors.py && git diff --exit-code ../helper/Fixtures/opendisplay`
 

@@ -14,7 +14,7 @@ producer:
 status: approved
 source_anchor: li-z75
 step_bead: li-ss6r
-worktree: /Users/dan/limits/worktrees/li-z75
+worktree: ~/limits/worktrees/li-z75
 base_revision: 722e7bef951f311ccec71b539460a10bc7778f65
 implementation_commit: f14b72b866265802e6a8a684a91c2e33578bdd5b
 created_at: "2026-12-10T17:45:00Z"
@@ -89,7 +89,7 @@ Adds `LimitsCore/Render` and a `DisplayState` model, as described in the plan's 
 - `DashboardRenderer` draws it with CoreGraphics into 8-bit gray, with antialiasing off, then thresholds it to a `MonoBitmap`.
 - `MonoBitmap` packs MONO frames and rotates them by 0, 90, 180 or 270 degrees clockwise.
 
-Implementation commit `f14b72b` is in worktree `/Users/dan/limits/worktrees/li-z75`, on top of `722e7be`.
+Implementation commit `f14b72b` is in worktree `~/limits/worktrees/li-z75`, on top of `722e7be`.
 
 ## Intended Behavior
 

@@ -14,7 +14,7 @@ producer:
 status: approved
 source_anchor: li-rbm
 step_bead: li-z2r1
-worktree: /Users/dan/limits/worktrees/li-rbm
+worktree: ~/limits/worktrees/li-rbm
 base_revision: 722e7bef951f311ccec71b539460a10bc7778f65
 implementation_commit: e7a6deb57f10e401cf48aadb180a1c037fc8934c
 created_at: "2026-12-10T17:45:00Z"
@@ -113,7 +113,7 @@ found with `#filePath`, like the existing fixtures.
 
 ## Verification
 
-All commands run from inside `/Users/dan/limits/worktrees/li-rbm` (`pwd -P`
+All commands run from inside `~/limits/worktrees/li-rbm` (`pwd -P`
 checked).
 
 - First verification command: `cd helper && swift build` — **pass**, no

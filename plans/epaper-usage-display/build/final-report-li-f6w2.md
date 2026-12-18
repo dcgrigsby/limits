@@ -14,24 +14,24 @@ producer:
 status: approved
 trace:
   upstream:
-    - path: /Users/dan/limits/plans/epaper-usage-display/requirements.md
+    - path: ~/limits/plans/epaper-usage-display/requirements.md
       hash: sha256:f2644a34966cf0ec0a6009876f1104a857b3fb8a6f199fc2df2d20fae9f45c03
-    - path: /Users/dan/limits/plans/epaper-usage-display/implementation-plan.md
+    - path: ~/limits/plans/epaper-usage-display/implementation-plan.md
       hash: sha256:d5f284fbe6ede1a2825f2162af0c324a5d2499f5de87b5e047d9d7673f60d0bb
-    - path: /Users/dan/limits/plans/epaper-usage-display/tasks.md
+    - path: ~/limits/plans/epaper-usage-display/tasks.md
       hash: sha256:4b44c8d0bc1e709af77494ad6c54db453a743d7ee913dfdfd5687df2bb3695fc
       ids: [li-498]
-    - path: /Users/dan/limits/plans/epaper-usage-display/build/implementation-summary-li-f6w2.md
+    - path: ~/limits/plans/epaper-usage-display/build/implementation-summary-li-f6w2.md
       hash: sha256:e1740bbfe6c4ae33e3e676bd850cd230907ca71f18f9aa75292f435fca798984
-    - path: /Users/dan/limits/plans/epaper-usage-display/build/review-report-li-f6w2.md
+    - path: ~/limits/plans/epaper-usage-display/build/review-report-li-f6w2.md
       hash: sha256:caf020127140753a8d214427c7ae7590fed0dd621a85f7a19e91364b91dcf7ed
-    - path: /Users/dan/limits/plans/epaper-usage-display/build/review-report-li-f6w2-r1.md
+    - path: ~/limits/plans/epaper-usage-display/build/review-report-li-f6w2-r1.md
       hash: sha256:b6246e4377745d6d9e1eb577372afd2732fa1ef3868f63b95df54aee7aca9b65
-    - path: /Users/dan/limits/plans/epaper-usage-display/build/repair-review-li-f6w2.md
+    - path: ~/limits/plans/epaper-usage-display/build/repair-review-li-f6w2.md
       hash: sha256:d3227ba49af108e5da0a92b0419ebb48308c5370e23eaca8736a02eff6e0010d
-    - path: /Users/dan/limits
+    - path: ~/limits
       hash: git:c08aff9
-    - path: /Users/dan/limits/worktrees/li-498
+    - path: ~/limits/worktrees/li-498
       hash: git:bccf696
   coverage:
     - id: li-498
@@ -67,16 +67,16 @@ Next action for the mayor, per AGENTS.md "integrate each layer":
 
 | Artifact | Path |
 |----------|------|
-| Requirements | /Users/dan/limits/plans/epaper-usage-display/requirements.md |
-| Plan | /Users/dan/limits/plans/epaper-usage-display/implementation-plan.md |
+| Requirements | ~/limits/plans/epaper-usage-display/requirements.md |
+| Plan | ~/limits/plans/epaper-usage-display/implementation-plan.md |
 | Plan review | none recorded |
-| Decomposition | /Users/dan/limits/plans/epaper-usage-display/tasks.md |
+| Decomposition | ~/limits/plans/epaper-usage-display/tasks.md |
 | Implementation convoy | li-v5f (drain li-xbz2) |
-| Implementation summary | /Users/dan/limits/plans/epaper-usage-display/build/implementation-summary-li-f6w2.md |
-| Review report (initial) | /Users/dan/limits/plans/epaper-usage-display/build/review-report-li-f6w2.md |
-| Review report (final) | /Users/dan/limits/plans/epaper-usage-display/build/review-report-li-f6w2-r1.md |
-| Repair-review | /Users/dan/limits/plans/epaper-usage-display/build/repair-review-li-f6w2.md |
-| Final report | /Users/dan/limits/plans/epaper-usage-display/build/final-report-li-f6w2.md |
+| Implementation summary | ~/limits/plans/epaper-usage-display/build/implementation-summary-li-f6w2.md |
+| Review report (initial) | ~/limits/plans/epaper-usage-display/build/review-report-li-f6w2.md |
+| Review report (final) | ~/limits/plans/epaper-usage-display/build/review-report-li-f6w2-r1.md |
+| Repair-review | ~/limits/plans/epaper-usage-display/build/repair-review-li-f6w2.md |
+| Final report | ~/limits/plans/epaper-usage-display/build/final-report-li-f6w2.md |
 
 Implementation evidence: `worktrees/li-498`, range c08aff9..bccf696, detached. It holds ea6a731 (the implementation), 51063aa (the summary) and bccf696 (the review fixes).
 

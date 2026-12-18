@@ -14,7 +14,7 @@ producer:
 status: approved
 source_anchor: li-oo2
 step_bead: li-622qd
-worktree: /Users/dan/limits/worktrees/li-oo2
+worktree: ~/limits/worktrees/li-oo2
 base_revision: fc25544
 implementation_commit: c235a97
 created_at: "2026-12-10T19:30:00Z"

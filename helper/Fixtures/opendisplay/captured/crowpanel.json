@@ -1,6 +1,6 @@
 {
-  "name": "OD682F4F",
-  "description": "Config read from OD682F4F by push_test_image.py",
+  "name": "OD000000",
+  "description": "Config read from OD000000 by push_test_image.py",
   "provenance": {
     "kind": "captured",
     "generator": "spike/push_test_image.py"

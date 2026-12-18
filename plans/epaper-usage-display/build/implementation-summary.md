@@ -3,9 +3,9 @@
 - Written: 2026-12-09T23:47Z by gc-wisp-r9g8h (gc.run-operator, step prepare-review li-z7r)
 - Drain control: li-61u (policy separate, formula do-work); gc.drain_state=failed, gc.outcome=fail
 - Base: master at 0835c87, which has no implementation commits
-- Requirements: /Users/dan/limits/plans/epaper-usage-display/requirements.md
-- Plan: /Users/dan/limits/plans/epaper-usage-display/implementation-plan.md
-- Decomposition: /Users/dan/limits/plans/epaper-usage-display/tasks.md
+- Requirements: ~/limits/plans/epaper-usage-display/requirements.md
+- Plan: ~/limits/plans/epaper-usage-display/implementation-plan.md
+- Decomposition: ~/limits/plans/epaper-usage-display/tasks.md
 
 ## Result: no reviewable implementation
 
@@ -30,7 +30,7 @@ and no item reached master.
 ## Root cause
 
 The do-work implement gates check `.gc/scripts/checks/build-artifact-valid.sh` relative to the rig,
-but `/Users/dan/limits/.gc/scripts` does not exist. That script exists only in the gascity pack cache.
+but `~/limits/.gc/scripts` does not exist. That script exists only in the gascity pack cache.
 Every gate is therefore quarantined with control_dispatch_error, even after its implement step passes.
 Because of that, the source anchors for li-dzk and li-56s were never closed, so dependent items failed
 prepare-worktree with source_anchor_not_ready. The cascade took down all 12 items.

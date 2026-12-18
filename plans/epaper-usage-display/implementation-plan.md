@@ -2,9 +2,9 @@
 plan_slug: epaper-usage-display
 phase: implementation-plan
 rig: limits
-rig_root: /Users/dan/limits
-artifact_root: /Users/dan/limits/plans
-requirements_file: /Users/dan/limits/plans/epaper-usage-display/requirements.md
+rig_root: ~/limits
+artifact_root: ~/limits/plans
+requirements_file: ~/limits/plans/epaper-usage-display/requirements.md
 status: approved
 created_at: 2026-12-09T16:50:00Z
 updated_at: 2026-12-09T17:00:00Z

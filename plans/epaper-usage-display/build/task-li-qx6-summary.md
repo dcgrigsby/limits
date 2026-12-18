@@ -14,7 +14,7 @@ producer:
 status: approved
 source_anchor: li-qx6
 step_bead: li-imxy
-worktree: /Users/dan/limits/worktrees/li-qx6
+worktree: ~/limits/worktrees/li-qx6
 base_revision: 3ae423e
 implementation_commit: 17a90a5e2569ea5fc4d562e159b57c2c62723e9b
 created_at: "2026-12-10T18:05:00Z"
@@ -48,7 +48,7 @@ trace:
 
 ## Summary
 
-Added `ClaudeSettingsInstaller` in LimitsCore. It installs the `limits-statusline` tee as Claude Code's user-scope `statusLine` in `~/.claude/settings.json` and uninstalls it, following the plan's section "Claude Code status line". The file is edited as text: a small scanner finds the byte ranges of the top-level members, and only the `statusLine` member's bytes are replaced, inserted or removed. Install and uninstall are exact inverses, so with no edits in between the file comes back byte for byte. `AtomicFile.write` gained an optional `mode` parameter (default 0600, unchanged for existing callers) so settings.json keeps its own mode. Implementation commit: `17a90a5` in `/Users/dan/limits/worktrees/li-qx6`.
+Added `ClaudeSettingsInstaller` in LimitsCore. It installs the `limits-statusline` tee as Claude Code's user-scope `statusLine` in `~/.claude/settings.json` and uninstalls it, following the plan's section "Claude Code status line". The file is edited as text: a small scanner finds the byte ranges of the top-level members, and only the `statusLine` member's bytes are replaced, inserted or removed. Install and uninstall are exact inverses, so with no edits in between the file comes back byte for byte. `AtomicFile.write` gained an optional `mode` parameter (default 0600, unchanged for existing callers) so settings.json keeps its own mode. Implementation commit: `17a90a5` in `~/limits/worktrees/li-qx6`.
 
 ## Intended Behavior
 

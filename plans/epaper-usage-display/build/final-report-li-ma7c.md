@@ -13,20 +13,20 @@ producer:
 status: blocked
 trace:
   upstream:
-    - path: /Users/dan/limits/plans/epaper-usage-display/requirements.md
+    - path: ~/limits/plans/epaper-usage-display/requirements.md
       hash: sha256:f2644a34966cf0ec0a6009876f1104a857b3fb8a6f199fc2df2d20fae9f45c03
-    - path: /Users/dan/limits/plans/epaper-usage-display/implementation-plan.md
+    - path: ~/limits/plans/epaper-usage-display/implementation-plan.md
       hash: sha256:d5f284fbe6ede1a2825f2162af0c324a5d2499f5de87b5e047d9d7673f60d0bb
-    - path: /Users/dan/limits/plans/epaper-usage-display/tasks.md
+    - path: ~/limits/plans/epaper-usage-display/tasks.md
       hash: sha256:4b44c8d0bc1e709af77494ad6c54db453a743d7ee913dfdfd5687df2bb3695fc
       ids: [li-dzk, li-40j, li-hqm, li-rbm, li-zuc, li-z75, li-56s, li-an0, li-eg8, li-498, li-v28, li-qx6]
-    - path: /Users/dan/limits/plans/epaper-usage-display/build/implementation-summary-li-ma7c.md
+    - path: ~/limits/plans/epaper-usage-display/build/implementation-summary-li-ma7c.md
       hash: sha256:a9ce73896fc258211db3dd4a5f1d0a3d1c20853937b85af1957423ed65d3ec86
-    - path: /Users/dan/limits/plans/epaper-usage-display/build/review-report-li-ma7c.md
+    - path: ~/limits/plans/epaper-usage-display/build/review-report-li-ma7c.md
       hash: sha256:ba17312cdcecc6d0898efd2633187c8b3ba71b70994c5df029e1ca477bdba45d
-    - path: /Users/dan/limits/plans/epaper-usage-display/build/repair-review-li-ma7c.md
+    - path: ~/limits/plans/epaper-usage-display/build/repair-review-li-ma7c.md
       hash: sha256:5a2580c17b1e15b719acb4c3f9b31b6180e329b45a5fab9b9e8738605943a61b
-    - path: /Users/dan/limits
+    - path: ~/limits
       hash: git:e9a0ca5
   coverage:
     - id: li-dzk
@@ -102,15 +102,15 @@ or redo it, and clean up stale `worktrees/` entries.
 
 | Artifact | Path |
 |----------|------|
-| Requirements | /Users/dan/limits/plans/epaper-usage-display/requirements.md |
-| Plan | /Users/dan/limits/plans/epaper-usage-display/implementation-plan.md |
+| Requirements | ~/limits/plans/epaper-usage-display/requirements.md |
+| Plan | ~/limits/plans/epaper-usage-display/implementation-plan.md |
 | Plan review | none recorded |
-| Decomposition | /Users/dan/limits/plans/epaper-usage-display/tasks.md |
+| Decomposition | ~/limits/plans/epaper-usage-display/tasks.md |
 | Implementation convoy | li-v5f (drain li-98vx) |
-| Implementation summary | /Users/dan/limits/plans/epaper-usage-display/build/implementation-summary-li-ma7c.md |
-| Review report | /Users/dan/limits/plans/epaper-usage-display/build/review-report-li-ma7c.md |
-| Repair-review handoff | /Users/dan/limits/plans/epaper-usage-display/build/repair-review-li-ma7c.md |
-| Final report | /Users/dan/limits/plans/epaper-usage-display/build/final-report-li-ma7c.md |
+| Implementation summary | ~/limits/plans/epaper-usage-display/build/implementation-summary-li-ma7c.md |
+| Review report | ~/limits/plans/epaper-usage-display/build/review-report-li-ma7c.md |
+| Repair-review handoff | ~/limits/plans/epaper-usage-display/build/repair-review-li-ma7c.md |
+| Final report | ~/limits/plans/epaper-usage-display/build/final-report-li-ma7c.md |
 
 Drift: none could be assessed, because there is no implementation on the review base.
 

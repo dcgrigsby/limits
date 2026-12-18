@@ -14,7 +14,7 @@ producer:
 status: approved
 source_anchor: li-hqm
 step_bead: li-upe5
-worktree: /Users/dan/limits/worktrees/li-hqm
+worktree: ~/limits/worktrees/li-hqm
 base_revision: 722e7bef951f311ccec71b539460a10bc7778f65
 implementation_commit: aa80183cdb0738a8a8b58ab15a2771074ee5eff1
 created_at: "2026-12-10T17:45:00Z"
@@ -116,7 +116,7 @@ No existing file changed.
 
 ## Verification
 
-Run from `/Users/dan/limits/worktrees/li-hqm/helper`.
+Run from `~/limits/worktrees/li-hqm/helper`.
 
 - `swift build`: first failed on a `Date.ISO8601FormatStyle` member lookup; fixed by qualifying the type. Then passed.
 - First verification command: `swift test --filter Store`: passed, 21 tests in 4 suites.

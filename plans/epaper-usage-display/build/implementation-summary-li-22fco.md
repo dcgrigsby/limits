@@ -26,38 +26,38 @@ review_base: master a110987
 review_subject:
   - item: li-w1i
     item_root: li-srnfp
-    worktree: /Users/dan/limits/worktrees/li-w1i
+    worktree: ~/limits/worktrees/li-w1i
     range: a110987..9868563
     implementation_commit: 1d9a3c7ff0abb8d3e99e5f1256b12300d04f4830
-    summary: /Users/dan/limits/worktrees/li-w1i/plans/epaper-usage-display/build/task-li-w1i-summary.md
+    summary: ~/limits/worktrees/li-w1i/plans/epaper-usage-display/build/task-li-w1i-summary.md
     summary_hash: sha256:fd44adbe1e7c77b8f4d5d8338b0347f4e1e5239e12de2d38e8e93e67b5f7d878
 failed_items: []
 trace:
   upstream:
-    - path: /Users/dan/limits/plans/epaper-usage-display/requirements.md
+    - path: ~/limits/plans/epaper-usage-display/requirements.md
       hash: sha256:f2644a34966cf0ec0a6009876f1104a857b3fb8a6f199fc2df2d20fae9f45c03
-    - path: /Users/dan/limits/plans/epaper-usage-display/implementation-plan.md
+    - path: ~/limits/plans/epaper-usage-display/implementation-plan.md
       hash: sha256:d5f284fbe6ede1a2825f2162af0c324a5d2499f5de87b5e047d9d7673f60d0bb
-    - path: /Users/dan/limits/plans/epaper-usage-display/tasks.md
+    - path: ~/limits/plans/epaper-usage-display/tasks.md
       hash: sha256:4b44c8d0bc1e709af77494ad6c54db453a743d7ee913dfdfd5687df2bb3695fc
       ids: [li-w1i]
   coverage:
     - {id: li-w1i, status: covered}
   previous_runs:
     - root: li-4c6
-      summary: /Users/dan/limits/plans/epaper-usage-display/build/implementation-summary.md
+      summary: ~/limits/plans/epaper-usage-display/build/implementation-summary.md
     - root: li-3sm
-      summary: /Users/dan/limits/plans/epaper-usage-display/build/implementation-summary-li-3sm.md
+      summary: ~/limits/plans/epaper-usage-display/build/implementation-summary-li-3sm.md
     - root: li-ma7c
-      summary: /Users/dan/limits/plans/epaper-usage-display/build/implementation-summary-li-ma7c.md
+      summary: ~/limits/plans/epaper-usage-display/build/implementation-summary-li-ma7c.md
     - root: li-55wq
-      summary: /Users/dan/limits/plans/epaper-usage-display/build/implementation-summary-li-55wq.md
+      summary: ~/limits/plans/epaper-usage-display/build/implementation-summary-li-55wq.md
     - root: li-k046
-      summary: /Users/dan/limits/plans/epaper-usage-display/build/implementation-summary-li-k046.md
+      summary: ~/limits/plans/epaper-usage-display/build/implementation-summary-li-k046.md
     - root: li-f6w2
-      summary: /Users/dan/limits/plans/epaper-usage-display/build/implementation-summary-li-f6w2.md
+      summary: ~/limits/plans/epaper-usage-display/build/implementation-summary-li-f6w2.md
     - root: li-ahub
-      summary: /Users/dan/limits/plans/epaper-usage-display/build/implementation-summary-li-ahub.md
+      summary: ~/limits/plans/epaper-usage-display/build/implementation-summary-li-ahub.md
 ---
 
 # Implementation summary: build-from-convoy li-22fco (convoy li-1ad)

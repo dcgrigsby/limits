@@ -13,20 +13,20 @@ producer:
 status: blocked
 trace:
   upstream:
-    - path: /Users/dan/limits/plans/epaper-usage-display/requirements.md
+    - path: ~/limits/plans/epaper-usage-display/requirements.md
       hash: sha256:f2644a34966cf0ec0a6009876f1104a857b3fb8a6f199fc2df2d20fae9f45c03
-    - path: /Users/dan/limits/plans/epaper-usage-display/implementation-plan.md
+    - path: ~/limits/plans/epaper-usage-display/implementation-plan.md
       hash: sha256:d5f284fbe6ede1a2825f2162af0c324a5d2499f5de87b5e047d9d7673f60d0bb
-    - path: /Users/dan/limits/plans/epaper-usage-display/tasks.md
+    - path: ~/limits/plans/epaper-usage-display/tasks.md
       hash: sha256:4b44c8d0bc1e709af77494ad6c54db453a743d7ee913dfdfd5687df2bb3695fc
       ids: [li-dzk, li-40j, li-hqm, li-rbm, li-zuc, li-z75, li-56s, li-an0, li-eg8, li-498, li-v28, li-qx6]
-    - path: /Users/dan/limits/plans/epaper-usage-display/build/implementation-summary-li-55wq.md
+    - path: ~/limits/plans/epaper-usage-display/build/implementation-summary-li-55wq.md
       hash: sha256:cca10b51204970f925f9e2e21372a4b83e9cb61e78b12fa347994a14a2c1be08
-    - path: /Users/dan/limits
+    - path: ~/limits
       hash: git:192caeb
-    - path: /Users/dan/limits/worktrees/li-dzk
+    - path: ~/limits/worktrees/li-dzk
       hash: git:f961009
-    - path: /Users/dan/limits/worktrees/li-56s
+    - path: ~/limits/worktrees/li-56s
       hash: git:7133c2e
   coverage:
     - id: li-dzk

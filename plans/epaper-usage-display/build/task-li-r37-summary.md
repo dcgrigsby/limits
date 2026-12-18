@@ -14,7 +14,7 @@ producer:
 status: approved
 source_anchor: li-r37
 step_bead: li-5ecd
-worktree: /Users/dan/limits/worktrees/li-r37
+worktree: ~/limits/worktrees/li-r37
 base_revision: fc25544
 implementation_commit: 1e71e5eecc5f5ede754971017287a9f1adead7c8
 created_at: "2026-12-10T19:18:21Z"

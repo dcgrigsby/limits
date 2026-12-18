@@ -19,23 +19,23 @@ drain:
 review_base: master 3e124c2 (no implementation commits)
 trace:
   upstream:
-    - path: /Users/dan/limits/plans/epaper-usage-display/requirements.md
+    - path: ~/limits/plans/epaper-usage-display/requirements.md
       hash: sha256:f2644a34966cf0ec0a6009876f1104a857b3fb8a6f199fc2df2d20fae9f45c03
-    - path: /Users/dan/limits/plans/epaper-usage-display/implementation-plan.md
+    - path: ~/limits/plans/epaper-usage-display/implementation-plan.md
       hash: sha256:d5f284fbe6ede1a2825f2162af0c324a5d2499f5de87b5e047d9d7673f60d0bb
-    - path: /Users/dan/limits/plans/epaper-usage-display/tasks.md
+    - path: ~/limits/plans/epaper-usage-display/tasks.md
       hash: sha256:4b44c8d0bc1e709af77494ad6c54db453a743d7ee913dfdfd5687df2bb3695fc
       ids: [li-dzk, li-40j, li-hqm, li-rbm, li-zuc, li-z75, li-56s, li-an0, li-eg8, li-498, li-v28, li-qx6]
   previous_run:
     root: li-4c6
-    summary: /Users/dan/limits/plans/epaper-usage-display/build/implementation-summary.md
+    summary: ~/limits/plans/epaper-usage-display/build/implementation-summary.md
 ---
 
 # Implementation summary: build-from-convoy li-3sm (convoy li-v5f)
 
 This is the second run. The first run was li-4c6, and its summary is
 `implementation-summary.md`. That run failed because the rig had no `.gc/scripts`.
-The rig now has `/Users/dan/limits/.gc/scripts/checks/`, but the gate still fails, for
+The rig now has `~/limits/.gc/scripts/checks/`, but the gate still fails, for
 the reason given below.
 
 ## Result: no reviewable implementation
@@ -67,7 +67,7 @@ controller resolves that path against the item's **work_dir**, which is the work
 and not against the rig root:
 
 ```
-resolving gate condition path: lstat /Users/dan/limits/worktrees/li-dzk/.gc: no such file or directory
+resolving gate condition path: lstat ~/limits/worktrees/li-dzk/.gc: no such file or directory
 ```
 
 `.gc/` is gitignored (commit 3e124c2), so new worktrees never contain it. The gate
@@ -88,7 +88,7 @@ source_anchor_not_ready, and then implement failed with work_dir_missing.
 
 1. Make the gate check path resolve inside worktrees. Either the controller resolves
    `.gc` against the rig root, or each worktree gets `.gc/scripts` (for example, a
-   symlink to `/Users/dan/limits/.gc` created by prepare-worktree).
+   symlink to `~/limits/.gc` created by prepare-worktree).
 2. Re-run build-from-convoy against li-v5f. The li-dzk worktree commits af9467f and
    d13574d already pass verification and can be adopted. li-56s commit 60b3f64 can be
    adopted or redone.

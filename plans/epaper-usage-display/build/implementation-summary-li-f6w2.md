@@ -25,33 +25,33 @@ review_base: master c08aff9
 review_subject:
   - item: li-498
     item_root: li-3hfm
-    worktree: /Users/dan/limits/worktrees/li-498
+    worktree: ~/limits/worktrees/li-498
     range: c08aff9..51063aa
     implementation_commit: ea6a7310c20a6763fbd6007a4df4b1bc29996c76
-    summary: /Users/dan/limits/worktrees/li-498/plans/epaper-usage-display/build/task-li-498-summary.md
+    summary: ~/limits/worktrees/li-498/plans/epaper-usage-display/build/task-li-498-summary.md
     summary_hash: sha256:dd41b16ccc6443dc2b0faeb32eecca6188c91944425c7b75955ea06f7356694c
 trace:
   upstream:
-    - path: /Users/dan/limits/plans/epaper-usage-display/requirements.md
+    - path: ~/limits/plans/epaper-usage-display/requirements.md
       hash: sha256:f2644a34966cf0ec0a6009876f1104a857b3fb8a6f199fc2df2d20fae9f45c03
-    - path: /Users/dan/limits/plans/epaper-usage-display/implementation-plan.md
+    - path: ~/limits/plans/epaper-usage-display/implementation-plan.md
       hash: sha256:d5f284fbe6ede1a2825f2162af0c324a5d2499f5de87b5e047d9d7673f60d0bb
-    - path: /Users/dan/limits/plans/epaper-usage-display/tasks.md
+    - path: ~/limits/plans/epaper-usage-display/tasks.md
       hash: sha256:4b44c8d0bc1e709af77494ad6c54db453a743d7ee913dfdfd5687df2bb3695fc
       ids: [li-498]
   coverage:
     - {id: li-498, status: covered}
   previous_runs:
     - root: li-4c6
-      summary: /Users/dan/limits/plans/epaper-usage-display/build/implementation-summary.md
+      summary: ~/limits/plans/epaper-usage-display/build/implementation-summary.md
     - root: li-3sm
-      summary: /Users/dan/limits/plans/epaper-usage-display/build/implementation-summary-li-3sm.md
+      summary: ~/limits/plans/epaper-usage-display/build/implementation-summary-li-3sm.md
     - root: li-ma7c
-      summary: /Users/dan/limits/plans/epaper-usage-display/build/implementation-summary-li-ma7c.md
+      summary: ~/limits/plans/epaper-usage-display/build/implementation-summary-li-ma7c.md
     - root: li-55wq
-      summary: /Users/dan/limits/plans/epaper-usage-display/build/implementation-summary-li-55wq.md
+      summary: ~/limits/plans/epaper-usage-display/build/implementation-summary-li-55wq.md
     - root: li-k046
-      summary: /Users/dan/limits/plans/epaper-usage-display/build/implementation-summary-li-k046.md
+      summary: ~/limits/plans/epaper-usage-display/build/implementation-summary-li-k046.md
 ---
 
 # Implementation summary: build-from-convoy li-f6w2 (convoy li-v5f)
@@ -68,7 +68,7 @@ convoy li-v5f has auto-closed now that every child is closed.
 | 0 | li-498 Push policy and coordinator | li-3hfm | pass | Implementation commit ea6a731, summary commit 51063aa, in `worktrees/li-498` (detached, based on master c08aff9). Source anchor li-498 closed with `gc.outcome=pass` by step li-ws02. |
 
 Review subject: the range `c08aff9..51063aa` in
-`/Users/dan/limits/worktrees/li-498`. It is not on master yet, because the
+`~/limits/worktrees/li-498`. It is not on master yet, because the
 `separate` drain policy leaves it in the detached item worktree.
 
 | ID | Status | Evidence |

@@ -14,7 +14,7 @@ producer:
 status: approved
 source_anchor: li-co4
 step_bead: li-rg3d
-worktree: /Users/dan/limits/worktrees/li-co4
+worktree: ~/limits/worktrees/li-co4
 base_revision: fc25544
 implementation_commit: 748c7dd03e955cf5ddf9a1b4f84a685840286c6b
 created_at: "2026-12-10T19:30:00Z"
@@ -62,7 +62,7 @@ trace:
 
 Added `ClaudeOAuthUsageProvider` in `LimitsCore`. Each time it is called, it reads Claude Code's OAuth access token from the Keychain (generic password `Claude Code-credentials`, JSON `claudeAiOauth.accessToken`), sends one `GET https://api.anthropic.com/api/oauth/usage` (with `Authorization: Bearer …` and `anthropic-beta: oauth-2025-04-20`), and normalizes the body with `ClaudeNormalizer`. It is off by default. `UsageProviders.enabled` picks it for `claude` only when `optIns.claudeOAuth` is on; otherwise Claude still comes from the status-line cache. In Settings, switching the opt-in on opens a consent alert (`consentTitle` and `consentText`) before anything touches the Keychain. The token is never stored, logged or refreshed. A 429 returns `.rateLimited(retryAfter:)` so the Collector's `Backoff` applies. The menu has plain-language text for every new error code.
 
-Implementation commit: `748c7dd` in `/Users/dan/limits/worktrees/li-co4` (base `fc25544`).
+Implementation commit: `748c7dd` in `~/limits/worktrees/li-co4` (base `fc25544`).
 
 ## Intended Behavior
 
@@ -97,7 +97,7 @@ AC-001 is "Off by default, with consent text shown before the first Keychain acc
 
 ## Verification
 
-First verification command, from `/Users/dan/limits/worktrees/li-co4/helper`:
+First verification command, from `~/limits/worktrees/li-co4/helper`:
 
 ```
 swift test --filter OAuth

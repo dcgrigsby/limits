@@ -2,10 +2,10 @@
 plan_slug: epaper-usage-display
 phase: tasks
 rig: limits
-rig_root: /Users/dan/limits
-artifact_root: /Users/dan/limits/plans
-requirements_file: /Users/dan/limits/plans/epaper-usage-display/requirements.md
-implementation_plan_file: /Users/dan/limits/plans/epaper-usage-display/implementation-plan.md
+rig_root: ~/limits
+artifact_root: ~/limits/plans
+requirements_file: ~/limits/plans/epaper-usage-display/requirements.md
+implementation_plan_file: ~/limits/plans/epaper-usage-display/implementation-plan.md
 status: created
 created_at: '2026-12-09T17:10:00Z'
 updated_at: '2026-12-09T18:34:52Z'

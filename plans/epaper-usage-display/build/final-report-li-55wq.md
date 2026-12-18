@@ -13,24 +13,24 @@ producer:
 status: blocked
 trace:
   upstream:
-    - path: /Users/dan/limits/plans/epaper-usage-display/requirements.md
+    - path: ~/limits/plans/epaper-usage-display/requirements.md
       hash: sha256:f2644a34966cf0ec0a6009876f1104a857b3fb8a6f199fc2df2d20fae9f45c03
-    - path: /Users/dan/limits/plans/epaper-usage-display/implementation-plan.md
+    - path: ~/limits/plans/epaper-usage-display/implementation-plan.md
       hash: sha256:d5f284fbe6ede1a2825f2162af0c324a5d2499f5de87b5e047d9d7673f60d0bb
-    - path: /Users/dan/limits/plans/epaper-usage-display/tasks.md
+    - path: ~/limits/plans/epaper-usage-display/tasks.md
       hash: sha256:4b44c8d0bc1e709af77494ad6c54db453a743d7ee913dfdfd5687df2bb3695fc
       ids: [li-dzk, li-40j, li-hqm, li-rbm, li-zuc, li-z75, li-56s, li-an0, li-eg8, li-498, li-v28, li-qx6]
-    - path: /Users/dan/limits/plans/epaper-usage-display/build/implementation-summary-li-55wq.md
+    - path: ~/limits/plans/epaper-usage-display/build/implementation-summary-li-55wq.md
       hash: sha256:cca10b51204970f925f9e2e21372a4b83e9cb61e78b12fa347994a14a2c1be08
-    - path: /Users/dan/limits/plans/epaper-usage-display/build/review-report-li-55wq.md
+    - path: ~/limits/plans/epaper-usage-display/build/review-report-li-55wq.md
       hash: sha256:c4bf75f07d44fcdca7b62e840d33d451c7793955c0c4177d50a5ca2a1c888983
-    - path: /Users/dan/limits/plans/epaper-usage-display/build/repair-review-li-55wq.md
+    - path: ~/limits/plans/epaper-usage-display/build/repair-review-li-55wq.md
       hash: sha256:0453e922215b08a47c005f743ff9650bea8d2b5f04e8ca31b88e799682eb893f
-    - path: /Users/dan/limits
+    - path: ~/limits
       hash: git:192caeb
-    - path: /Users/dan/limits/worktrees/li-dzk
+    - path: ~/limits/worktrees/li-dzk
       hash: git:f961009
-    - path: /Users/dan/limits/worktrees/li-56s
+    - path: ~/limits/worktrees/li-56s
       hash: git:7133c2e
   coverage:
     - id: li-dzk
@@ -119,15 +119,15 @@ Next action for the human:
 
 | Artifact | Path |
 |----------|------|
-| Requirements | /Users/dan/limits/plans/epaper-usage-display/requirements.md |
-| Plan | /Users/dan/limits/plans/epaper-usage-display/implementation-plan.md |
+| Requirements | ~/limits/plans/epaper-usage-display/requirements.md |
+| Plan | ~/limits/plans/epaper-usage-display/implementation-plan.md |
 | Plan review | none recorded |
-| Decomposition | /Users/dan/limits/plans/epaper-usage-display/tasks.md |
+| Decomposition | ~/limits/plans/epaper-usage-display/tasks.md |
 | Implementation convoy | li-v5f (drain li-a9iw) |
-| Implementation summary | /Users/dan/limits/plans/epaper-usage-display/build/implementation-summary-li-55wq.md |
-| Review report | /Users/dan/limits/plans/epaper-usage-display/build/review-report-li-55wq.md |
-| Repair-review handoff | /Users/dan/limits/plans/epaper-usage-display/build/repair-review-li-55wq.md |
-| Final report | /Users/dan/limits/plans/epaper-usage-display/build/final-report-li-55wq.md |
+| Implementation summary | ~/limits/plans/epaper-usage-display/build/implementation-summary-li-55wq.md |
+| Review report | ~/limits/plans/epaper-usage-display/build/review-report-li-55wq.md |
+| Repair-review handoff | ~/limits/plans/epaper-usage-display/build/repair-review-li-55wq.md |
+| Final report | ~/limits/plans/epaper-usage-display/build/final-report-li-55wq.md |
 
 Implementation evidence: `worktrees/li-dzk` (192caeb..f961009) and `worktrees/li-56s`
 (192caeb..7133c2e), both detached.

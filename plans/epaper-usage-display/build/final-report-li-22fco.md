@@ -14,20 +14,20 @@ producer:
 status: approved
 trace:
   upstream:
-    - path: /Users/dan/limits/plans/epaper-usage-display/requirements.md
+    - path: ~/limits/plans/epaper-usage-display/requirements.md
       hash: sha256:f2644a34966cf0ec0a6009876f1104a857b3fb8a6f199fc2df2d20fae9f45c03
-    - path: /Users/dan/limits/plans/epaper-usage-display/implementation-plan.md
+    - path: ~/limits/plans/epaper-usage-display/implementation-plan.md
       hash: sha256:d5f284fbe6ede1a2825f2162af0c324a5d2499f5de87b5e047d9d7673f60d0bb
-    - path: /Users/dan/limits/plans/epaper-usage-display/tasks.md
+    - path: ~/limits/plans/epaper-usage-display/tasks.md
       hash: sha256:4b44c8d0bc1e709af77494ad6c54db453a743d7ee913dfdfd5687df2bb3695fc
       ids: [li-w1i]
-    - path: /Users/dan/limits/plans/epaper-usage-display/build/implementation-summary-li-22fco.md
+    - path: ~/limits/plans/epaper-usage-display/build/implementation-summary-li-22fco.md
       hash: sha256:8072c00a2259f713a815c079fe7b2fb0e74023f55206603bc2b9db952652e4e5
-    - path: /Users/dan/limits/plans/epaper-usage-display/build/review-report-li-22fco.md
+    - path: ~/limits/plans/epaper-usage-display/build/review-report-li-22fco.md
       hash: sha256:3a8a40a7519d3b1771e7c2cf58529fde2fad14e067de4fae687331f8e5894dcd
-    - path: /Users/dan/limits
+    - path: ~/limits
       hash: git:a110987
-    - path: /Users/dan/limits/worktrees/li-w1i
+    - path: ~/limits/worktrees/li-w1i
       hash: git:9868563
   coverage:
     - id: li-w1i
@@ -65,15 +65,15 @@ Next action for the mayor, per AGENTS.md "integrate each layer":
 
 | Artifact | Path |
 |----------|------|
-| Requirements | /Users/dan/limits/plans/epaper-usage-display/requirements.md |
-| Plan | /Users/dan/limits/plans/epaper-usage-display/implementation-plan.md |
+| Requirements | ~/limits/plans/epaper-usage-display/requirements.md |
+| Plan | ~/limits/plans/epaper-usage-display/implementation-plan.md |
 | Plan review | none recorded |
-| Decomposition | /Users/dan/limits/plans/epaper-usage-display/tasks.md |
+| Decomposition | ~/limits/plans/epaper-usage-display/tasks.md |
 | Implementation convoy | li-1ad (drain li-r4hdz) |
-| Implementation summary | /Users/dan/limits/plans/epaper-usage-display/build/implementation-summary-li-22fco.md |
-| Review report | /Users/dan/limits/plans/epaper-usage-display/build/review-report-li-22fco.md |
+| Implementation summary | ~/limits/plans/epaper-usage-display/build/implementation-summary-li-22fco.md |
+| Review report | ~/limits/plans/epaper-usage-display/build/review-report-li-22fco.md |
 | Repair-review | none (repair not needed) |
-| Final report | /Users/dan/limits/plans/epaper-usage-display/build/final-report-li-22fco.md |
+| Final report | ~/limits/plans/epaper-usage-display/build/final-report-li-22fco.md |
 
 Implementation evidence: `worktrees/li-w1i`, range a110987..9868563, detached and clean. It holds 1d9a3c7 (the docs) and 9868563 (the item summary).
 

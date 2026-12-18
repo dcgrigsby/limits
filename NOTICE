@@ -1,6 +1,12 @@
 Limits
-Copyright (c) 2026 Dan Grigsby
-Licensed under the MIT License; see LICENSE.
+Copyright 2026 Dan Grigsby
+Licensed under the Apache License, Version 2.0; see LICENSE.
+
+The Claude and ChatGPT logos in helper/Sources/LimitsCore/Render/ProviderLogos.swift
+and plans/epaper-usage-display/design/ are trademarks of Anthropic and OpenAI. They
+are not covered by the Apache License; they are included only to identify each
+provider on the display. Claude, Codex, ChatGPT, OpenDisplay, Elecrow and Seeed are
+trademarks of their owners, and Limits is not affiliated with them.
 
 This product includes work derived from touchbar-layers
 (https://github.com/Genesius001/touchbar-layers), read at commit
@@ -36,3 +42,6 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 -------------------------------------------------------------------------------
+
+This notice must be preserved in all copies or substantial portions
+of the software, per the Apache License, Version 2.0.

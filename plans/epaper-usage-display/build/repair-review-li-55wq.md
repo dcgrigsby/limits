@@ -7,7 +7,7 @@ producer:
   stage: repair-review
   step: li-2lm0
 status: blocked
-review_report_path: /Users/dan/limits/plans/epaper-usage-display/build/review-report-li-55wq.md
+review_report_path: ~/limits/plans/epaper-usage-display/build/review-report-li-55wq.md
 review_verdict: blocked
 review_fix_formula: fix-loop-base
 review_fix_attempts: 0

@@ -14,7 +14,7 @@ producer:
 status: approved
 source_anchor: li-zuc
 step_bead: li-png1
-worktree: /Users/dan/limits/worktrees/li-zuc
+worktree: ~/limits/worktrees/li-zuc
 base_revision: 722e7be
 implementation_commit: 47258e280f0418fc6b13db6e90222bf8025ca131
 created_at: "2026-12-10T17:40:00Z"
@@ -54,7 +54,7 @@ trace:
 
 ## Summary
 
-Implemented the `limits-statusline` executable and `ClaudeStatusLineProvider`, following the plan's section "Claude Code status line". The logic lives in LimitsCore (`StatusLineTee`, `ShellCommand`, `ClaudeStatusLineFiles`, `ClaudeStatusLineProvider`), so `swift test` covers it. The executable's `main.swift` only reads stdin, calls `StatusLineTee.run`, writes stdout and exits with the returned code. Implementation commit: `47258e2` in `/Users/dan/limits/worktrees/li-zuc`.
+Implemented the `limits-statusline` executable and `ClaudeStatusLineProvider`, following the plan's section "Claude Code status line". The logic lives in LimitsCore (`StatusLineTee`, `ShellCommand`, `ClaudeStatusLineFiles`, `ClaudeStatusLineProvider`), so `swift test` covers it. The executable's `main.swift` only reads stdin, calls `StatusLineTee.run`, writes stdout and exits with the returned code. Implementation commit: `47258e2` in `~/limits/worktrees/li-zuc`.
 
 ## Intended Behavior
 

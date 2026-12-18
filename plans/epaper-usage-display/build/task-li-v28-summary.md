@@ -14,7 +14,7 @@ producer:
 status: approved
 source_anchor: li-v28
 step_bead: li-a7q3
-worktree: /Users/dan/limits/worktrees/li-v28
+worktree: ~/limits/worktrees/li-v28
 base_revision: 3ae423e0f7d4bfa77f0ebad81ce5df6ca30c8a46
 implementation_commit: 2dcb3796fc1702be25dd6a8875c80fdf6d58d5c1
 created_at: "2026-12-10T17:58:00Z"
@@ -51,7 +51,7 @@ trace:
 
 `limits-cli` now has `collect --once` and `render`, built only from existing LimitsCore APIs: the providers, `SnapshotStore`, `SettingsStore`, `DashboardRenderer` and `ProviderSummary`. No LimitsCore code changed. The devices and push commands are left to app-ble-transport, and `--help` says they are not implemented yet.
 
-Implementation commit `2dcb379` is in worktree `/Users/dan/limits/worktrees/li-v28`, on top of `3ae423e`.
+Implementation commit `2dcb379` is in worktree `~/limits/worktrees/li-v28`, on top of `3ae423e`.
 
 ## Intended Behavior
 

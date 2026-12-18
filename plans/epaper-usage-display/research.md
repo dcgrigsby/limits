@@ -2,8 +2,8 @@
 plan_slug: epaper-usage-display
 phase: research
 rig: limits
-rig_root: /Users/dan/limits
-artifact_root: /Users/dan/limits/plans
+rig_root: ~/limits
+artifact_root: ~/limits/plans
 status: draft
 created_at: 2026-12-09T15:58:00Z
 updated_at: 2026-12-09T16:25:00Z

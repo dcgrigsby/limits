@@ -14,7 +14,7 @@ producer:
 status: approved
 source_anchor: li-f97
 step_bead: li-c52h
-worktree: /Users/dan/limits/worktrees/li-f97
+worktree: ~/limits/worktrees/li-f97
 base_revision: bccf696
 implementation_commit: a1546b10c863ffbaf45a45dd28b51a4cdf90dfc4
 created_at: "2026-12-10T18:57:00Z"

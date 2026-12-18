@@ -14,7 +14,7 @@ producer:
 status: approved
 source_anchor: li-eg8
 step_bead: li-gmcl
-worktree: /Users/dan/limits/worktrees/li-eg8
+worktree: ~/limits/worktrees/li-eg8
 base_revision: dac6aff97d439a38e26958d1dec7e0fcc898eeaf
 implementation_commit: 3a92356d53416c00b5a7d64b06846feb38a68aa5
 created_at: "2026-12-10T18:12:29Z"
@@ -65,7 +65,7 @@ This change adds the `ODTransport` protocol and `ODUploader`. Together they impl
 
 It sends one command at a time and waits for each reply with that step's timeout. The test target gets a scripted `FakeTransport`.
 
-Implementation commit `3a92356` is in worktree `/Users/dan/limits/worktrees/li-eg8`, on top of master `dac6aff`.
+Implementation commit `3a92356` is in worktree `~/limits/worktrees/li-eg8`, on top of master `dac6aff`.
 
 ## Intended Behavior
 
@@ -143,7 +143,7 @@ Implementation commit `3a92356` is in worktree `/Users/dan/limits/worktrees/li-e
 
 ## Verification
 
-All commands ran in `/Users/dan/limits/worktrees/li-eg8` (checked with `pwd -P`).
+All commands ran in `~/limits/worktrees/li-eg8` (checked with `pwd -P`).
 
 1. First verification command: `cd helper && swift test --filter Uploader`. The first run failed to compile: test closures were inferred as `throws(any Error)` against a typed-throws helper parameter, and `Task` cannot carry typed throws. I changed the helpers to untyped `throws` with `as? ODUploadError`. After that the result was **pass**, "Test run with 27 tests in 1 suite passed after 0.158 seconds".
 2. Flakiness check: `swift test --filter Uploader` five more times. Every run passed (0.17 to 0.22 s). The timeout tests use 80 ms limits.

@@ -14,7 +14,7 @@ producer:
 status: approved
 source_anchor: li-an0
 step_bead: li-369o
-worktree: /Users/dan/limits/worktrees/li-an0
+worktree: ~/limits/worktrees/li-an0
 base_revision: 3ae423e1b6f4da0c9f1971df0d5395fda56d8f60
 implementation_commit: 7b7fb4bdb266c1f3b7ae0501547f95a6ef202c70
 created_at: "2026-12-10T18:05:00Z"
@@ -65,7 +65,7 @@ Adds `LimitsCore/OpenDisplay`, which covers the plan's "Current System" OpenDisp
 
 `docs/opendisplay-protocol.md` settles the plan's two open conflicts against Firmware_Unified `72568c5` and cites the source of each answer.
 
-Implementation commit `7b7fb4b` is in worktree `/Users/dan/limits/worktrees/li-an0`, on top of master `3ae423e`.
+Implementation commit `7b7fb4b` is in worktree `~/limits/worktrees/li-an0`, on top of master `3ae423e`.
 
 This step was started once before, by session gc-wisp-3argzv (step li-pied, run retired by the mayor). The mayor saved that session's uncommitted sources to `worktrees/_abandoned-li-an0-20261210T1750Z/OpenDisplay/`. This step adopted those three files after reviewing them against the firmware header. They are unchanged except for being committed. The tests and the protocol note are new.
 
@@ -131,7 +131,7 @@ This step was started once before, by session gc-wisp-3argzv (step li-pied, run 
 
 ## Verification
 
-All commands ran in `/Users/dan/limits/worktrees/li-an0` (checked with `pwd -P`).
+All commands ran in `~/limits/worktrees/li-an0` (checked with `pwd -P`).
 
 1. First verification command: `cd helper && swift test --filter OpenDisplay`. The first attempt failed to compile: a key-path argument inside `#expect` (`replies.allSatisfy(\.isAck)`) is a Swift Testing macro limitation. After rewriting it as a closure, the result was **pass**, "Test run with 15 tests in 1 suite passed".
 2. Mutation check: computing the CRC without zeroing the length field made `od-426-mono-kit` fail on `config.crcMatches`. That shows the config tests catch the bug. The source was restored afterwards.

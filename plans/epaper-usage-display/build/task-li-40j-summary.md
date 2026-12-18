@@ -14,7 +14,7 @@ producer:
 status: approved
 source_anchor: li-40j
 step_bead: li-i4b7
-worktree: /Users/dan/limits/worktrees/li-40j
+worktree: ~/limits/worktrees/li-40j
 base_revision: 6edd5a266d8d9396ea465b06fff7c2be97cb08f7
 implementation_commit: aec2b7ab0f4e39d3be963aee779fb63a2f4db535
 created_at: "2026-12-10T17:30:00Z"
@@ -161,7 +161,7 @@ No existing file changed; `Package.swift` needed no edit (tests find fixtures vi
 
 ## Verification
 
-Run from `/Users/dan/limits/worktrees/li-40j/helper`.
+Run from `~/limits/worktrees/li-40j/helper`.
 
 - First verification command: `swift test --filter Normalize`: failed, 41 tests,
   3 issues, all wrong expectations in new edge-case tests (a window of unknown

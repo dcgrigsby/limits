@@ -2,11 +2,29 @@
 
 A desk e-paper display for AI subscription usage. For each subscription (Claude and Codex in v1), Limits shows a fuel-gauge dial for every limit window, with the percent left, and marks a dial stale when it can no longer update it. A small macOS menu-bar helper collects the usage on your Mac and pushes the rendered screen to an [OpenDisplay](https://opendisplay.org) e-paper display over Bluetooth LE.
 
+Inspired by [touchbar-layers](https://github.com/Genesius001/touchbar-layers) by Genesius001, which shows the same Claude and Codex limits on the MacBook Touch Bar. Limits started as a port of its usage collection to a desk display.
+
 ![The Limits dashboard as rendered for a 400×300 display: three fuel-gauge dials, Claude 5h at 58% left and 7d at 82% with the Claude logo under each, and Codex 7d at 35% with the ChatGPT logo](helper/Fixtures/render/dashboard-fresh-400x300.png)
 
 *The dashboard at 400×300, as the renderer draws it for the reference display (a test snapshot with sample numbers). Every number is percent **left**: a dial reads like a fuel gauge, full at F and empty at E.*
 
-**Status:** early development. The helper builds and its tests pass, but there is no signed download yet, and the reference display (the CrowPanel 4.2") still needs its OpenDisplay port. See [What works today](#what-works-today).
+**Status:** early development. The helper builds, its tests pass and it drives a real CrowPanel 4.2" display, but there is no signed download yet and the CrowPanel support is in a fork of OpenDisplay, not upstream. See [What works today](#what-works-today).
+
+## Build your own
+
+What you need:
+
+- **A Mac** running macOS 14 or later, with Bluetooth, and Claude Code and/or Codex signed in.
+- **The display: an [Elecrow CrowPanel ESP32 4.2" E-Paper HMI](https://elecrow.com/wiki/CrowPanel_ESP32_E-paper_4.2-inch_HMI_Display.html)** (400×300 black-and-white, ESP32-S3, about $27 from Elecrow; also on Amazon). Two hardware revisions exist: V1.0 (SSD1683 panel) and V1.2 (UC8276C panel, a green circular sticker on the board). Limits has been tested on V1.2; [docs/devices.md](docs/devices.md) says how to tell them apart.
+- **A battery.** The CrowPanel ships without one. To run it away from a USB cable, add a single-cell 3.7 V LiPo with a 2-pin SH1.0 plug; the board charges it over USB-C. Check the polarity before you plug it in, because LiPo plug wiring varies. Battery life has not been measured yet. Without a battery it runs on any USB-C power.
+- **A USB-C data cable**, once, to flash the firmware.
+
+Then:
+
+1. Flash OpenDisplay firmware with the CrowPanel presets from Limits' fork, [dcgrigsby/Firmware_Unified](https://github.com/dcgrigsby/Firmware_Unified) (branch `feat/crowpanel-42-presets`). [docs/devices.md](docs/devices.md#flashing-the-crowpanel) has the steps, including backing up the factory firmware.
+2. Build and install Limits (below), then pair the display in its setup window.
+
+Any other OpenDisplay display with a black-and-white panel should also work; see [Supported displays](#supported-displays).
 
 ## What it shows
 
@@ -46,7 +64,7 @@ Limits drives any black-and-white display running OpenDisplay firmware 3.x over 
 
 | Display | Size | Status |
 | --- | --- | --- |
-| Elecrow CrowPanel ESP32 4.2" E-Paper HMI (reference, about $27) | 400×300 | Needs the OpenDisplay port, which is planned but not done yet |
+| Elecrow CrowPanel ESP32 4.2" E-Paper HMI (reference, about $27; battery not included) | 400×300 | Works with Limits' fork of OpenDisplay (V1.2 tested); not upstream yet |
 | Seeed OpenDisplay 4.26" Mono Kit | 800×480 | Ships with OpenDisplay; nothing to flash |
 | Other OpenDisplay displays with a monochrome panel | varies | Should work; not tested |
 
@@ -64,8 +82,8 @@ The full list of what is read, written and sent is in [docs/privacy.md](docs/pri
 ## What works today
 
 - The helper: collection from Codex and the Claude status line, both opt-ins, rendering, the OpenDisplay protocol and Bluetooth push, the menu-bar app, onboarding, pairing, and uninstall. These are covered by unit and golden-vector tests.
-- Not yet checked on real hardware: pairing and pushing to a physical display, legibility at arm's length, and behaviour across Mac sleep and wake.
-- Not yet built: the CrowPanel port, a signed and notarized release, and hiding individual windows (Settings can hide and reorder whole providers).
+- On real hardware: the CrowPanel 4.2" (V1.2) draws Limits' screens pushed over Bluetooth. Still to check end to end: pairing from the app without a terminal, legibility at arm's length, behaviour across Mac sleep and wake, and power draw on battery.
+- Not yet done: getting the CrowPanel presets into upstream OpenDisplay, a signed and notarized release, and hiding individual windows (Settings can hide and reorder whole providers).
 
 ## Repository layout
 
@@ -88,6 +106,6 @@ swift test
 
 ## Credits and licence
 
-MIT; see [LICENSE](LICENSE). Limits ports its usage normalization, Codex app-server client, Claude Code status-line hook and optional probe from [touchbar-layers](https://github.com/Genesius001/touchbar-layers) by Genesius001 (MIT); see [NOTICE](NOTICE). Thanks also to [OpenDisplay](https://opendisplay.org) and its reference client [py-opendisplay](https://github.com/OpenDisplay/py-opendisplay).
+[Apache License 2.0](LICENSE); see also [NOTICE](NOTICE). Limits ports its usage normalization, Codex app-server client, Claude Code status-line hook and optional probe from [touchbar-layers](https://github.com/Genesius001/touchbar-layers) by Genesius001 (MIT; its notice is kept in NOTICE). Thanks also to [OpenDisplay](https://opendisplay.org) and its reference client [py-opendisplay](https://github.com/OpenDisplay/py-opendisplay).
 
 Claude, Codex, ChatGPT, OpenDisplay, Elecrow and Seeed are trademarks of their owners. Limits is not affiliated with them; the names only describe compatibility.

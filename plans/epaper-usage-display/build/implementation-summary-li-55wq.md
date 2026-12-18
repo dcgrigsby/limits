@@ -19,33 +19,33 @@ drain:
 review_base: master 192caeb (no implementation commits on master)
 review_subject:
   - item: li-dzk
-    worktree: /Users/dan/limits/worktrees/li-dzk
+    worktree: ~/limits/worktrees/li-dzk
     range: 192caeb..f961009
     implementation_commit: 0c991a3
-    summary: /Users/dan/limits/worktrees/li-dzk/plans/epaper-usage-display/build/task-li-dzk-summary.md
+    summary: ~/limits/worktrees/li-dzk/plans/epaper-usage-display/build/task-li-dzk-summary.md
     summary_hash: sha256:8b3329f7e9c244a1cb898deaf70522881aeb03ce992a5d8100129aa2818a94a8
   - item: li-56s
-    worktree: /Users/dan/limits/worktrees/li-56s
+    worktree: ~/limits/worktrees/li-56s
     range: 192caeb..7133c2e
     implementation_commit: 0324d21
-    summary: /Users/dan/limits/worktrees/li-56s/plans/epaper-usage-display/build/task-li-56s-summary.md
+    summary: ~/limits/worktrees/li-56s/plans/epaper-usage-display/build/task-li-56s-summary.md
     summary_hash: sha256:72d6ac3164fe228f6af9dce1a5e08059db360a5520902223802cba405a794166
 trace:
   upstream:
-    - path: /Users/dan/limits/plans/epaper-usage-display/requirements.md
+    - path: ~/limits/plans/epaper-usage-display/requirements.md
       hash: sha256:f2644a34966cf0ec0a6009876f1104a857b3fb8a6f199fc2df2d20fae9f45c03
-    - path: /Users/dan/limits/plans/epaper-usage-display/implementation-plan.md
+    - path: ~/limits/plans/epaper-usage-display/implementation-plan.md
       hash: sha256:d5f284fbe6ede1a2825f2162af0c324a5d2499f5de87b5e047d9d7673f60d0bb
-    - path: /Users/dan/limits/plans/epaper-usage-display/tasks.md
+    - path: ~/limits/plans/epaper-usage-display/tasks.md
       hash: sha256:4b44c8d0bc1e709af77494ad6c54db453a743d7ee913dfdfd5687df2bb3695fc
       ids: [li-dzk, li-40j, li-hqm, li-rbm, li-zuc, li-z75, li-56s, li-an0, li-eg8, li-498, li-v28, li-qx6]
   previous_runs:
     - root: li-4c6
-      summary: /Users/dan/limits/plans/epaper-usage-display/build/implementation-summary.md
+      summary: ~/limits/plans/epaper-usage-display/build/implementation-summary.md
     - root: li-3sm
-      summary: /Users/dan/limits/plans/epaper-usage-display/build/implementation-summary-li-3sm.md
+      summary: ~/limits/plans/epaper-usage-display/build/implementation-summary-li-3sm.md
     - root: li-ma7c
-      summary: /Users/dan/limits/plans/epaper-usage-display/build/implementation-summary-li-ma7c.md
+      summary: ~/limits/plans/epaper-usage-display/build/implementation-summary-li-ma7c.md
 ---
 
 # Implementation summary: build-from-convoy li-55wq (convoy li-v5f)

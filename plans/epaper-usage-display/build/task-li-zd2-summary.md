@@ -14,7 +14,7 @@ producer:
 status: approved
 source_anchor: li-zd2
 step_bead: li-82sc
-worktree: /Users/dan/limits/worktrees/li-zd2
+worktree: ~/limits/worktrees/li-zd2
 base_revision: bccf696
 implementation_commit: 8757843adc008b9f523e830103b1e454f8fb5059
 created_at: "2026-12-10T18:57:00Z"

@@ -7,8 +7,8 @@ producer:
   stage: repair-review
   step: li-i10c
 status: approved
-review_report_path: /Users/dan/limits/plans/epaper-usage-display/build/review-report-li-f6w2.md
-final_review_report_path: /Users/dan/limits/plans/epaper-usage-display/build/review-report-li-f6w2-r1.md
+review_report_path: ~/limits/plans/epaper-usage-display/build/review-report-li-f6w2.md
+final_review_report_path: ~/limits/plans/epaper-usage-display/build/review-report-li-f6w2-r1.md
 review_verdict: approved
 review_fix_formula: fix-loop-base
 review_fix_attempts: 1

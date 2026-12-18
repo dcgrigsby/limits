@@ -14,7 +14,7 @@ producer:
 status: approved
 source_anchor: li-5ey0
 step_bead: li-ishds
-worktree: /Users/dan/limits/worktrees/li-5ey0
+worktree: ~/limits/worktrees/li-5ey0
 base_revision: fc25544
 implementation_commit: 493da31193b40baffd8b6c05037c4e878ba8f425
 created_at: "2026-12-10T19:20:00Z"

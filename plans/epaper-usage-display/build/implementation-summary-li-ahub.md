@@ -26,38 +26,38 @@ review_base: master fc25544
 review_subject:
   - item: li-c9d
     item_root: li-ic13
-    worktree: /Users/dan/limits/worktrees/li-c9d
+    worktree: ~/limits/worktrees/li-c9d
     range: fc25544..932f17f
     implementation_commit: b7f8a3c48f17176bd3a1cc8270a779a888c5f973
-    summary: /Users/dan/limits/worktrees/li-c9d/plans/epaper-usage-display/build/task-li-c9d-summary.md
+    summary: ~/limits/worktrees/li-c9d/plans/epaper-usage-display/build/task-li-c9d-summary.md
     summary_hash: sha256:b22ca7b2be3f4bd91166f45e700df146b3be1976b136525b3850b74b0b0063e2
   - item: li-r37
     item_root: li-xtrh
-    worktree: /Users/dan/limits/worktrees/li-r37
+    worktree: ~/limits/worktrees/li-r37
     range: fc25544..b900adb
     implementation_commit: 1e71e5eecc5f5ede754971017287a9f1adead7c8
-    summary: /Users/dan/limits/worktrees/li-r37/plans/epaper-usage-display/build/task-li-r37-summary.md
+    summary: ~/limits/worktrees/li-r37/plans/epaper-usage-display/build/task-li-r37-summary.md
     summary_hash: sha256:fe35cb31f55a77a2771d1a344d58858014e8425090666f81e09d446ef6a05b1a
   - item: li-co4
     item_root: li-rtec
-    worktree: /Users/dan/limits/worktrees/li-co4
+    worktree: ~/limits/worktrees/li-co4
     range: fc25544..370ed43
     implementation_commit: 748c7dd03e955cf5ddf9a1b4f84a685840286c6b
-    summary: /Users/dan/limits/worktrees/li-co4/plans/epaper-usage-display/build/task-li-co4-summary.md
+    summary: ~/limits/worktrees/li-co4/plans/epaper-usage-display/build/task-li-co4-summary.md
     summary_hash: sha256:4525c780053695b9c1ecef948209fd09e475edebc6b8539f56c58b01deaf4fba
   - item: li-oo2
     item_root: li-x4tfl
-    worktree: /Users/dan/limits/worktrees/li-oo2
+    worktree: ~/limits/worktrees/li-oo2
     range: fc25544..3f335bc
     implementation_commit: c235a972f6c950241d97c27e1ed6f008ff07a6d0
-    summary: /Users/dan/limits/worktrees/li-oo2/plans/epaper-usage-display/build/task-li-oo2-summary.md
+    summary: ~/limits/worktrees/li-oo2/plans/epaper-usage-display/build/task-li-oo2-summary.md
     summary_hash: sha256:842208e026f0056880068bfad502d56f2bed7eb4f499b71186a1c444b682500f
   - item: li-5ey0
     item_root: li-s7uur
-    worktree: /Users/dan/limits/worktrees/li-5ey0
+    worktree: ~/limits/worktrees/li-5ey0
     range: fc25544..6c6957f
     implementation_commit: 493da31193b40baffd8b6c05037c4e878ba8f425
-    summary: /Users/dan/limits/worktrees/li-5ey0/plans/epaper-usage-display/build/task-li-5ey0-summary.md
+    summary: ~/limits/worktrees/li-5ey0/plans/epaper-usage-display/build/task-li-5ey0-summary.md
     summary_hash: sha256:8e8d60f0d693b008e6815b4ce98e6f0324c7c92f58b4f33ff44179c67793e96e
 failed_items:
   - item: li-w1i
@@ -67,11 +67,11 @@ failed_items:
     detail: li-r37 (b900adb) is not on master fc25544, so prepare-worktree created no worktree; implement attempts li-xu9uj, li-3fb8g, li-59vq8 and li-ttarv failed work_dir_missing; close-source-anchor li-4ojuh failed and anchor li-w1i is still open.
 trace:
   upstream:
-    - path: /Users/dan/limits/plans/epaper-usage-display/requirements.md
+    - path: ~/limits/plans/epaper-usage-display/requirements.md
       hash: sha256:f2644a34966cf0ec0a6009876f1104a857b3fb8a6f199fc2df2d20fae9f45c03
-    - path: /Users/dan/limits/plans/epaper-usage-display/implementation-plan.md
+    - path: ~/limits/plans/epaper-usage-display/implementation-plan.md
       hash: sha256:d5f284fbe6ede1a2825f2162af0c324a5d2499f5de87b5e047d9d7673f60d0bb
-    - path: /Users/dan/limits/plans/epaper-usage-display/tasks.md
+    - path: ~/limits/plans/epaper-usage-display/tasks.md
       hash: sha256:4b44c8d0bc1e709af77494ad6c54db453a743d7ee913dfdfd5687df2bb3695fc
       ids: [li-c9d, li-r37, li-co4, li-oo2, li-w1i, li-5ey0]
   coverage:
@@ -83,17 +83,17 @@ trace:
     - {id: li-w1i, status: not_implemented, reason: dependency_not_integrated}
   previous_runs:
     - root: li-4c6
-      summary: /Users/dan/limits/plans/epaper-usage-display/build/implementation-summary.md
+      summary: ~/limits/plans/epaper-usage-display/build/implementation-summary.md
     - root: li-3sm
-      summary: /Users/dan/limits/plans/epaper-usage-display/build/implementation-summary-li-3sm.md
+      summary: ~/limits/plans/epaper-usage-display/build/implementation-summary-li-3sm.md
     - root: li-ma7c
-      summary: /Users/dan/limits/plans/epaper-usage-display/build/implementation-summary-li-ma7c.md
+      summary: ~/limits/plans/epaper-usage-display/build/implementation-summary-li-ma7c.md
     - root: li-55wq
-      summary: /Users/dan/limits/plans/epaper-usage-display/build/implementation-summary-li-55wq.md
+      summary: ~/limits/plans/epaper-usage-display/build/implementation-summary-li-55wq.md
     - root: li-k046
-      summary: /Users/dan/limits/plans/epaper-usage-display/build/implementation-summary-li-k046.md
+      summary: ~/limits/plans/epaper-usage-display/build/implementation-summary-li-k046.md
     - root: li-f6w2
-      summary: /Users/dan/limits/plans/epaper-usage-display/build/implementation-summary-li-f6w2.md
+      summary: ~/limits/plans/epaper-usage-display/build/implementation-summary-li-f6w2.md
 ---
 
 # Implementation summary: build-from-convoy li-ahub (convoy li-1ad)
