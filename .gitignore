@@ -1,18 +1,4 @@
-# Beads / Dolt files (added by bd init)
-.dolt/
-*.db
-.beads-credential-key
-.beads/proxieddb/
-*.gate.lock*
-
-# Gas City
-.beads/*
-!.beads/identity.toml
 .claude/skills/
-
-# Gas City rig runtime (worker worktrees); .gc/scripts is tracked so worktrees get the gate wrappers
-.gc/*
-!.gc/scripts/
 worktrees/
 
 # Swift Package Manager and Xcode (helper/)
