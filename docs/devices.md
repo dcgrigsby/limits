@@ -41,7 +41,7 @@ The browser route below is the plan for users; it waits on the presets reaching 
 
 What the terminal route needed on the V1.2 unit:
 
-- **Back up first.** `uvx esptool --port /dev/cu.usbserial-* read-flash 0 ALL backup.bin` keeps the factory firmware. The board's CH340 USB-serial chip dropped data at 921600 and 460800 baud, and once at 115200 on an 8 MB read, so read in 256 KB pieces at 115200 and retry a piece that fails (esptool checks each piece's MD5).
+- **Back up first.** `uvx esptool --port /dev/cu.usbserial-* read-flash 0 ALL backup.bin` keeps the factory firmware. The board's CH340 USB-serial chip dropped data at 921600 and 460800 baud, and once at 115200 on an 8 MB read, so read in 256 KB pieces at 115200 and retry a piece that fails (esptool checks each piece's MD5). The V1.2 unit's factory image, its chunks and `chunked-read.sh` are kept locally in `device-backups/crowpanel42/`, outside Git.
 - **Erase, then write** the merged image at offset 0 (`erase-flash`, then `write-flash 0x0 opendisplay-s3-n8r8-merged.bin`, at 115200). The factory layout leaves data where OpenDisplay keeps its factory config.
 - **Wait out claim mode.** An erased board boots into OpenDisplay 3.0's fresh claim mode: it advertises with the claim-mode flag and refuses uploads for 10 minutes, then reboots into normal mode, unclaimed. Writing a config during that window starts another 10 minutes.
 - **Write the config** with `opendisplay write-config <file> --device <address>`: board 46 with display 58 for V1.2.
