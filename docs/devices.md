@@ -47,6 +47,8 @@ What the terminal route needed on the V1.2 unit:
 - **Write the config** with `opendisplay write-config <file> --device <address>`: board 46 with display 58 for V1.2.
 - **Keep the last screen across power cycles.** Set `transmission_modes` to `0x99` in that config (the preset's `0x19` plus bit 7, OpenDisplay's `CLEAR_ON_BOOT`, also called `no_boot_text`). Without it, every power-up redraws OpenDisplay's information screen over the dashboard, because ESP32 builds do not store the last image; Limits only pushes again when the numbers change. With it, the firmware leaves the panel alone at boot, and the e-paper keeps the last dashboard with no power at all. Set on the V1.2 unit on 2026-12-18.
 
+On 2026-12-30, Dan asked for the dashboard to survive a reconnect that triggered SETUP MODE. The [CrowPanel firmware patch](https://github.com/dcgrigsby/Firmware_Unified/commit/83e24ee233f7f430ad68727ec5da93ba63ef3a3e) keeps the dashboard visible during a short power-cycle gesture that would otherwise show SETUP MODE. Initial setup and requested pairing codes still display. A gesture can still pause uploads until the 10-minute setup window ends.
+
 From a terminal, the same image can be built with ESP-IDF v5.5.4 (`./build.sh s3-n8r8` in OpenDisplay's `Firmware_Unified/targets/esp32-idf`, inside the `espressif/idf:v5.5.4` Docker image) and written at offset 0 with `esptool`, then configured with `opendisplay write-config` from [py-opendisplay](https://github.com/OpenDisplay/py-opendisplay). The `spike/` project in this repository already provides `py-opendisplay` through `uv run`; `uvx esptool` runs `esptool` without installing it.
 
 OpenDisplay firmware is GPL-3.0. Anyone who ships pre-flashed units must offer the matching source.
